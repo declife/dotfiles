@@ -1,20 +1,10 @@
-;;; Start of init.el  -*- lexical-binding: t; -*-
-
-;;Set up package management
-(require 'package)
+;; ;;; Start of init.el  -*- lexical-binding: t; -*-
 
 ;;; code:
 
 ;;package
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
                          ("gnu" . "https://elpa.gnu.org/packages/")))
-(package-initialize)
-
-;;; Analyze Emacs startup performance
-;; (use-package benchmark-init
-;;   :ensure t
-;;   :init (benchmark-init/activate)
-;;   :hook (after-init . benchmark-init/deactivate))
 
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
@@ -23,7 +13,7 @@
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
    '(2048-game company consult doom-modeline flycheck gptel gt magit
-               marginalia modus-themes orderless projectile slime
+               marginalia orderless projectile slime
                transient vertico vterm zenburn-theme)))
 (when (cl-find-if-not #'package-installed-p package-selected-packages)
   (package-refresh-contents)
@@ -38,20 +28,16 @@
 
 ;;; themes
 (load-theme 'zenburn t)
-;;(load-theme 'modus-operandi-tinted t)
 
 ;;; General settings
 (setq inhibit-startup-message t)       ;; Disable the startup message
-(tool-bar-mode -1)                     ;; Disable the toolbar
-(menu-bar-mode -1)                     ;; Disable the menu bar
-(scroll-bar-mode -1)                   ;; Disable the scroll bar
 (which-key-mode)                       ;; which key
 (windmove-default-keybindings)         ;; windows move
 (global-display-line-numbers-mode t)   ;; Show line numbers
 (setq column-number-mode t)            ;; Show colume numbers
 (global-set-key (kbd "C-x C-b") 'ibuffer) ;; Better buffer management
 (global-set-key (kbd "C-x ¥") 'shrink-window) ;; shrink window
-(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
+;(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
 
 ;; indent
 (setq-default indent-tabs-mode nil)
@@ -89,12 +75,6 @@
 	("\\*grep\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
         ("\\*Org Agenda\\*" . ((display-buffer-at-bottom)))))
 
-;; set time clock
-(setq display-time-format "%H:%M:%S, %a %m/%d")
-(setq display-time-interval 1)
-(setq display-time-default-load-average nil)
-(display-time-mode 1)
-
 ;;; vterm
 ;; Create numbered vterm buffers easily
 (defun my/vterm-new ()
@@ -108,26 +88,16 @@
 ;; restart with saved buffer
 (desktop-save-mode 1)
 
-;; optimize desktop performance
-(setq desktop-restore-eager 5          ;; immediately restore the previous 5 buffers
-      desktop-lazy-idle-delay 1        ;; load other buffers after 1s
-      desktop-lazy-verbose nil         ;; not show lazy load info
-      desktop-load-locked-desktop t)   ;; allow to load locked desktop
+(setq desktop-save t                          ;; no ask when exit
+      desktop-restore-eager 5                 ;; restore 5 buffer
+      desktop-lazy-idle-delay 1               ;; load after delay 1s
+      desktop-lazy-verbose nil                ;; not show lazy load info
+      desktop-auto-save-timeout 60            ;;
+      desktop-load-locked-desktop 'check-pid  ;;
+      desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
 
-;; exclude non-need buffer type
-(add-to-list 'desktop-modes-not-to-save 'dired-mode)
-(add-to-list 'desktop-modes-not-to-save 'Info-mode)
-(add-to-list 'desktop-modes-not-to-save 'info-lookup-mode)
-(add-to-list 'desktop-modes-not-to-save 'fundamental-mode)
-
-;; exclude buffer of special name
-(setq desktop-buffers-not-to-save
-      (concat "\\("
-              "^nn\\.a[0-9]+\\|"         ;; Gnus
-              "^tags\\|"                 ;; tags files
-              "^TAGS\\|"                 ;; TAGS files
-              "\\*.*\\*"                 ;; all temporary buffers named with surrounding asterisks
-              "\\)$"))
+(dolist (mode '(dired-mode Info-mode fundamental-mode))
+  (add-to-list 'desktop-modes-not-to-save mode))
 
 ;;; ghostel
 ;; (use-package ghostel
@@ -289,41 +259,44 @@
 ;;; translate
 (use-package gt
   :ensure t
+  :bind ("C-c t" . gt-translate)
+  :custom (gt-polyglot-p t)
   :config
   (setq gt-default-translator
         (gt-translator
-         :taker (gt-taker :langs '(en zh ja))
+         :taker   (gt-taker :langs '(en zh ja))
          :engines (list (gt-google-engine))
-         :render (gt-buffer-render
-                  :dislike-header t
-                  )))
-  (setq gt-polyglot-p t))
-
-(global-set-key (kbd "C-c t") 'gt-translate)
+         :render  (gt-buffer-render :dislike-header t))))
 
 ;;; doom modeline
 (use-package doom-modeline
   :ensure t
-  :init (doom-modeline-mode 1)
+  :hook (after-init . doom-modeline-mode)
+  :custom
+  (doom-modeline-vcs-max-length 20)
+  ;(doom-modeline-minor-modes t)
+  ;(doom-modeline-buffer-file-name-style 'relative-from-project)
+  (doom-modeline-buffer-file-name-style 'truncate-from-project)
+  (doom-modeline-buffer-encoding t)
   :config
-  ;;(setq doom-modeline-minor-modes t)
-  (setq doom-modeline-vcs-max-length 20)
-  ;; (setq doom-modeline-buffer-file-name-style 'relative-from-project)
-  (setq doom-modeline-buffer-file-name-style 'truncate-from-project)
-  (setq doom-modeline-buffer-encoding t)
-  (setq doom-modeline-time t)
-  (setq doom-modeline-vcs t))
+  ;; set time clock
+  (setq display-time-format "%H:%M:%S, %a %m/%d"
+        display-time-interval 1
+        display-time-default-load-average nil)
+  (display-time-mode 1))
 
 ;;; lisp
 ;; slime
 (use-package slime
   :ensure t
+  :commands (slime slime-mode)
+  :mode ("\\.cl\\'" . lisp-mode)
   :init
   (setq inferior-lisp-program "sbcl")
   :config
-  (slime-setup '(slime-fancy slime-quicklisp slime-asdf slime-mrepl)))
-
-(add-to-list 'auto-mode-alist '("\\.cl\\'" . lisp-mode))
-
+  (slime-setup '(slime-fancy
+                 slime-quicklisp
+                 slime-asdf
+                 slime-mrepl)))
 
 ;;; end of init

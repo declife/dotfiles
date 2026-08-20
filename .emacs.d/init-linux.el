@@ -198,22 +198,6 @@
 ;;   :init
 ;;   (savehist-mode))
 
-;; Emacs minibuffer configurations.
-(use-package emacs
-  :custom
-  ;; Enable context menu. `vertico-multiform-mode' adds a menu in the minibuffer
-  ;; to switch display modes.
-  (context-menu-mode t)
-  ;; Support opening new minibuffers from inside existing minibuffers.
-  (enable-recursive-minibuffers t)
-  ;; Hide commands in M-x which do not work in the current mode.  Vertico
-  ;; commands are hidden in normal buffers. This setting is useful beyond
-  ;; Vertico.
-  (read-extended-command-predicate #'command-completion-default-include-p)
-  ;; Do not allow the cursor in the minibuffer prompt
-  (minibuffer-prompt-properties
-   '(read-only t cursor-intangible t face minibuffer-prompt)))
-
 ;; Optionally use the `orderless' completion style.
 (use-package orderless
   :custom
@@ -298,5 +282,42 @@
                  slime-quicklisp
                  slime-asdf
                  slime-mrepl)))
+
+(use-package emacs
+  :custom
+  ;; Enable context menu. `vertico-multiform-mode' adds a menu in the minibuffer
+  ;; to switch display modes.
+  (context-menu-mode t)
+  ;; Support opening new minibuffers from inside existing minibuffers.
+  (enable-recursive-minibuffers t)
+  ;; Hide commands in M-x which do not work in the current mode.  Vertico
+  ;; commands are hidden in normal buffers. This setting is useful beyond
+  ;; Vertico.
+  (read-extended-command-predicate #'command-completion-default-include-p)
+  ;; Do not allow the cursor in the minibuffer prompt
+  (minibuffer-prompt-properties
+   '(read-only t cursor-intangible t face minibuffer-prompt))
+
+  :init
+  (defvar my/font-family "Maple Mono NF CN")
+  (defvar my/font-size 14)
+
+  (defun my/setup-fonts (&rest _)
+    "统一各 face 的字体，保证 CJK 与 ASCII 严格 1:2。"
+    (when (display-graphic-p)
+      (let ((font (format "%s-%d" my/font-family my/font-size)))
+        (set-face-attribute 'default nil :font font)
+        (add-to-list 'default-frame-alist (cons 'font font))
+        ;; fixed-pitch 默认是 "Monospace"，Windows 上会落到点阵 Courier
+        (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
+          (set-face-attribute face nil :family my/font-family :height 1.0))
+        ;; 不显式指定 :family 时，粗斜体会 fallback 到比例字体
+        (set-face-attribute 'bold   nil :family my/font-family :weight 'bold)
+        (set-face-attribute 'italic nil :family my/font-family :slant 'italic))))
+
+  :config
+  (my/setup-fonts)
+  ;; 主题会覆盖 face，加载后重设一次
+  (advice-add 'load-theme :after #'my/setup-fonts))
 
 ;;; end of init

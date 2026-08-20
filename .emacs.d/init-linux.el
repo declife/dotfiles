@@ -303,21 +303,17 @@
   (defvar my/font-size 14)
 
   (defun my/setup-fonts (&rest _)
-    "统一各 face 的字体，保证 CJK 与 ASCII 严格 1:2。"
     (when (display-graphic-p)
       (let ((font (format "%s-%d" my/font-family my/font-size)))
         (set-face-attribute 'default nil :font font)
         (add-to-list 'default-frame-alist (cons 'font font))
-        ;; fixed-pitch 默认是 "Monospace"，Windows 上会落到点阵 Courier
         (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
           (set-face-attribute face nil :family my/font-family :height 1.0))
-        ;; 不显式指定 :family 时，粗斜体会 fallback 到比例字体
         (set-face-attribute 'bold   nil :family my/font-family :weight 'bold)
         (set-face-attribute 'italic nil :family my/font-family :slant 'italic))))
 
   :config
   (my/setup-fonts)
-  ;; 主题会覆盖 face，加载后重设一次
   (advice-add 'load-theme :after #'my/setup-fonts))
 
 ;;; end of init

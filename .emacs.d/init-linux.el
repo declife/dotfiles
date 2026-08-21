@@ -6,6 +6,8 @@
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
                          ("gnu" . "https://elpa.gnu.org/packages/")))
 
+(require 'package)
+
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
@@ -27,8 +29,8 @@
  )
 
 ;;; themes
-(load-theme 'zenburn t)
-
+;;(load-theme 'zenburn t)
+(load-theme 'solarized-light t)
 ;;; General settings
 (setq inhibit-startup-message t)       ;; Disable the startup message
 (which-key-mode)                       ;; which key

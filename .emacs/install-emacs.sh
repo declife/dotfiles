@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-EMACS_DIR="$HOME/ciaox/emacs"
+EMACS_DIR="$HOME/.emacs/emacs"
 
 if [[ ! -d "$EMACS_DIR" ]]; then
     echo "Error: $EMACS_DIR does not exist."
@@ -26,10 +26,10 @@ CONFIGURE_ARGS=(
 )
 
 echo "==> Configuring..."
-CC=gcc-14 \
-CFLAGS="-ggdb3 -O0" \
-CXXFLAGS="-ggdb3 -O0" \
-LDFLAGS="-ggdb3" \
+#CC=gcc-14 \
+#CFLAGS="-ggdb3 -O0" \
+#CXXFLAGS="-ggdb3 -O0" \
+#LDFLAGS="-ggdb3" \
 ./configure "${CONFIGURE_ARGS[@]}" "$@"
 
 echo "==> Building..."

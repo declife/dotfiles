@@ -1,6 +1,6 @@
 #+TITLE: Emacs Configuration
 #+AUTHOR: Nil
-#+PROPERTY: header-args:emacs-lisp :mkdirp yes :comments link
+#+PROPERTY: header-args:emacs-lisp :mkdirp yes
 
 - =early-init.el=
 - =init.el=
@@ -12,7 +12,7 @@
 
 * Early Init                                                     :early:
 :PROPERTIES:
-:header-args:emacs-lisp: :tangle ~/.emacs.d/early-init.el
+:header-args:emacs-lisp+: :tangle ~/.emacs.d/early-init.el
 :END:
 
 #+begin_src emacs-lisp
@@ -34,7 +34,7 @@
 
 * Init                                                           :init:
 :PROPERTIES:
-:header-args:emacs-lisp: :tangle ~/.emacs.d/init.el
+:header-args:emacs-lisp+: :tangle ~/.emacs.d/init.el
 :END:
 
 #+begin_src emacs-lisp
@@ -43,7 +43,7 @@
   (cond
    ((eq system-type 'darwin) ;; macOS
     (load (expand-file-name "init-macos.el" user-emacs-directory))
-    (setq custom-file (expand-file-name "init-macos.el" user-emac;; s-directory)))
+    (setq custom-file (expand-file-name "init-macos.el" user-emacs-directory)))
 
    ((eq system-type 'gnu/linux) ;; Linux
     (load (expand-file-name "init-linux.el" user-emacs-directory))
@@ -59,7 +59,7 @@
 
 * Linux                                                          :linux:
 :PROPERTIES:
-:header-args:emacs-lisp: :tangle ~/.emacs.d/init-linux.el
+:header-args:emacs-lisp+: :tangle ~/.emacs.d/init-linux.el
 :END:
 
 ** 启动引导（package.el 初始化，不属于任何单一 use-package）
@@ -247,8 +247,11 @@
     (desktop-save-mode 1)
     (dolist (mode '(dired-mode Info-mode fundamental-mode))
       (add-to-list 'desktop-modes-not-to-save mode)))
+#+end_src
 
-  ;;; ghostel（未启用）
+** use-package: ghostel
+
+#+begin_src emacs-lisp
   ;; (use-package ghostel
   ;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
 #+end_src
@@ -513,7 +516,7 @@
 #+end_src
 * MacOS                                                          :macos:
 :PROPERTIES:
-:header-args:emacs-lisp: :tangle ~/.emacs.d/init-macos.el
+:header-args:emacs-lisp+: :tangle ~/.emacs.d/init-macos.el
 :END:
 
 #+begin_src emacs-lisp

@@ -137,7 +137,6 @@
   (dolist (mode '(dired-mode Info-mode fundamental-mode))
     (add-to-list 'desktop-modes-not-to-save mode)))
 
-;;; ghostel（未启用）
 ;; (use-package ghostel
 ;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
 

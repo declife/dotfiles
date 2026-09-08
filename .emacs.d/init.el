@@ -3,7 +3,7 @@
 (cond
  ((eq system-type 'darwin) ;; macOS
   (load (expand-file-name "init-macos.el" user-emacs-directory))
-  (setq custom-file (expand-file-name "init-macos.el" user-emac;; s-directory)))
+  (setq custom-file (expand-file-name "init-macos.el" user-emacs-directory)))
 
  ((eq system-type 'gnu/linux) ;; Linux
   (load (expand-file-name "init-linux.el" user-emacs-directory))

@@ -1,5 +1,6 @@
-;;; Start of init.el  -*- lexical-binding: t; -*-
+;; -*- lexical-binding: t; -*-
 
+;; [[file:init.org::*MacOS][MacOS:2]]
 ;;Set up package management
 (require 'package)
 
@@ -212,5 +213,5 @@
 
 (setq exec-path (append exec-path '("/usr/local/bin")))
 
-
 ;;(put 'magit-clean 'disabled nil)
+;; MacOS:2 ends here

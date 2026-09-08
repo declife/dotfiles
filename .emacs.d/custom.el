@@ -10,7 +10,10 @@
  '(package-selected-packages
    '(2048-game company consult doom-modeline flycheck gptel gt magit
                marginalia orderless projectile slime transient vertico
-               vterm zenburn-theme)))
+               vterm zenburn-theme))
+ '(safe-local-variable-values
+   '((eval add-hook 'after-save-hook (lambda nil (org-babel-tangle)) nil
+           t))))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

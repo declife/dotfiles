@@ -1,5 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 
+;; [[file:init.org::*Early Init][Early Init:2]]
 (setq gc-cons-threshold most-positive-fixnum)
 (add-hook 'emacs-startup-hook
           (lambda ()
@@ -12,3 +13,4 @@
 
 (setq frame-resize-pixelwise t)
 ;;(setq frame-inhibit-implied-resize t)
+;; Early Init:2 ends here

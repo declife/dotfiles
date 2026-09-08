@@ -1,6 +1,6 @@
 #+TITLE: Emacs Configuration
 #+AUTHOR: Nil
-#+PROPERTY: header-args:emacs-lisp :mkdirp yes
+#+PROPERTY: header-args:emacs-lisp :mkdirp yes :comments link
 
 - =early-init.el=
 - =init.el=
@@ -15,9 +15,11 @@
 :header-args:emacs-lisp+: :tangle ~/.emacs.d/early-init.el
 :END:
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :comments no
   ;; -*- lexical-binding: t; -*-
+#+end_src
 
+#+begin_src emacs-lisp
   (setq gc-cons-threshold most-positive-fixnum)
   (add-hook 'emacs-startup-hook
             (lambda ()
@@ -37,21 +39,20 @@
 :header-args:emacs-lisp+: :tangle ~/.emacs.d/init.el
 :END:
 
-#+begin_src emacs-lisp
-  ;;; Start of init.el  -*- lexical-binding: t; -*-
+#+begin_src emacs-lisp :comments no
+  ;; -*- lexical-binding: t; -*-
+#+end_src
 
+#+begin_src emacs-lisp
   (cond
    ((eq system-type 'darwin) ;; macOS
-    (load (expand-file-name "init-macos.el" user-emacs-directory))
-    (setq custom-file (expand-file-name "init-macos.el" user-emacs-directory)))
+    (load (expand-file-name "init-macos.el" user-emacs-directory)))
 
    ((eq system-type 'gnu/linux) ;; Linux
-    (load (expand-file-name "init-linux.el" user-emacs-directory))
-    (setq custom-file (expand-file-name "init-linux.el" user-emacs-directory)))
+    (load (expand-file-name "init-linux.el" user-emacs-directory)))
 
    ((eq system-type 'windows-nt) ;; Windows
-    (load (expand-file-name "init-windows.el" user-emacs-directory))
-    (setq custom-file (expand-file-name "init-windows.el" user-emacs-directory)))
+    (load (expand-file-name "init-windows.el" user-emacs-directory)))
 
    (t
     (message "Unknown system type: %s" system-type)))
@@ -64,11 +65,12 @@
 
 ** 启动引导（package.el 初始化，不属于任何单一 use-package）
 
+
+#+begin_src emacs-lisp :comments no
+  ;; -*- lexical-binding: t; -*-
+#+end_src
+
 #+begin_src emacs-lisp
-  ;; ;;; Start of init.el  -*- lexical-binding: t; -*-
-
-  ;;; code:
-
   ;;package
   (require 'package)
   (setq package-archives '(("melpa" . "https://melpa.org/packages/")
@@ -133,7 +135,6 @@
 
     :config
     (windmove-default-keybindings)       ;; windows move
-    ;;(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
     (my/setup-fonts)
     (advice-add 'load-theme :after #'my/setup-fonts))
 #+end_src
@@ -238,7 +239,7 @@
     (desktop-restore-eager 5)                 ;; restore 5 buffer
     (desktop-lazy-idle-delay 1)               ;; load after delay 1s
     (desktop-lazy-verbose nil)                ;; not show lazy load info
-    (desktop-auto-save-timeout 60)            ;;
+    (desktop-auto-save-timeout 60)            ;; auto-save
     (desktop-load-locked-desktop 'check-pid)  ;;
     (desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
 
@@ -519,9 +520,12 @@
 :header-args:emacs-lisp+: :tangle ~/.emacs.d/init-macos.el
 :END:
 
-#+begin_src emacs-lisp
-  ;;; Start of init.el  -*- lexical-binding: t; -*-
 
+#+begin_src emacs-lisp :comments no
+  ;; -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src emacs-lisp
   ;;Set up package management
   (require 'package)
 
@@ -733,7 +737,6 @@
     (completion-category-overrides '((file (styles partial-completion)))))
 
   (setq exec-path (append exec-path '("/usr/local/bin")))
-
 
   ;;(put 'magit-clean 'disabled nil)
 #+end_src

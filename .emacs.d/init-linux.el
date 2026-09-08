@@ -1,7 +1,6 @@
-;; ;;; Start of init.el  -*- lexical-binding: t; -*-
+;; -*- lexical-binding: t; -*-
 
-;;; code:
-
+;; [[file:init.org::*启动引导（package.el 初始化，不属于任何单一 use-package）][启动引导（package.el 初始化，不属于任何单一 use-package）:2]]
 ;;package
 (require 'package)
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
@@ -13,13 +12,17 @@
 (when (cl-find-if-not #'package-installed-p package-selected-packages)
   (package-refresh-contents)
   (mapc #'package-install package-selected-packages))
+;; 启动引导（package.el 初始化，不属于任何单一 use-package）:2 ends here
 
+;; [[file:init.org::*use-package: zenburn-theme][use-package: zenburn-theme:1]]
 (use-package zenburn-theme
   :ensure t
   :config
   (load-theme 'zenburn t))
   ;;(load-theme 'solarized-light t)
+;; use-package: zenburn-theme:1 ends here
 
+;; [[file:init.org::*use-package: emacs（内置通用设置 + 字体 + minibuffer）][use-package: emacs（内置通用设置 + 字体 + minibuffer）:1]]
 (use-package emacs
   :custom
   (inhibit-startup-message t)          ;; Disable the startup message
@@ -58,27 +61,36 @@
 
   :config
   (windmove-default-keybindings)       ;; windows move
-  ;;(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
   (my/setup-fonts)
   (advice-add 'load-theme :after #'my/setup-fonts))
+;; use-package: emacs（内置通用设置 + 字体 + minibuffer）:1 ends here
 
+;; [[file:init.org::*use-package: which-key][use-package: which-key:1]]
 (use-package which-key
   :config
   (which-key-mode))
+;; use-package: which-key:1 ends here
 
+;; [[file:init.org::*use-package: ibuffer][use-package: ibuffer:1]]
 (use-package ibuffer
   :bind ("C-x C-b" . ibuffer)) ;; Better buffer management
+;; use-package: ibuffer:1 ends here
 
+;; [[file:init.org::*use-package: display-line-numbers][use-package: display-line-numbers:1]]
 (use-package display-line-numbers
   :config
   (global-display-line-numbers-mode t)) ;; Show line numbers
+;; use-package: display-line-numbers:1 ends here
 
+;; [[file:init.org::*use-package: isearch][use-package: isearch:1]]
 (use-package isearch
   :custom
   (isearch-lazy-count t)
   (lazy-count-prefix-format nil)
   (lazy-count-suffix-format "   (%s/%s)"))
+;; use-package: isearch:1 ends here
 
+;; [[file:init.org::*use-package: compile][use-package: compile:1]]
 (use-package compile
   :config
   (require 'ansi-color)
@@ -86,7 +98,9 @@
     (let ((inhibit-read-only t))
       (ansi-color-apply-on-region (point-min) (point-max))))
   (add-hook 'compilation-filter-hook 'colorize-compilation-buffer))
+;; use-package: compile:1 ends here
 
+;; [[file:init.org::*use-package: files（备份与自动保存）][use-package: files（备份与自动保存）:1]]
 (use-package files
   :custom
   ;; Set up a file backup directory
@@ -103,14 +117,18 @@
   (setq auto-save-list-file-prefix "~/.emacs.d/auto-save/.saves-"); set prefix for auto-saves
   (setq auto-save-file-name-transforms `((".*" ,my-auto-save-folder t))); location for all auto-save files
   (setq tramp-auto-save-directory my-auto-save-folder)); auto-save tramp files in local directory
+;; use-package: files（备份与自动保存）:1 ends here
 
+;; [[file:init.org::*use-package: window（display-buffer-alist）][use-package: window（display-buffer-alist）:1]]
 (use-package window
   :custom
   (display-buffer-alist
    '(("\\*xref\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
      ("\\*grep\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
      ("\\*Org Agenda\\*" . ((display-buffer-at-bottom))))))
+;; use-package: window（display-buffer-alist）:1 ends here
 
+;; [[file:init.org::*use-package: vterm][use-package: vterm:1]]
 (use-package vterm
   :bind ("C-c v" . my/vterm-new)
   :config
@@ -120,14 +138,16 @@
     (interactive)
     (let ((buffer-name (read-string "vterm buffer name: ")))
       (vterm (concat "*vterm-" buffer-name "*")))))
+;; use-package: vterm:1 ends here
 
+;; [[file:init.org::*use-package: desktop][use-package: desktop:1]]
 (use-package desktop
   :custom
   (desktop-save t)                          ;; no ask when exit
   (desktop-restore-eager 5)                 ;; restore 5 buffer
   (desktop-lazy-idle-delay 1)               ;; load after delay 1s
   (desktop-lazy-verbose nil)                ;; not show lazy load info
-  (desktop-auto-save-timeout 60)            ;;
+  (desktop-auto-save-timeout 60)            ;; auto-save
   (desktop-load-locked-desktop 'check-pid)  ;;
   (desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
 
@@ -136,10 +156,14 @@
   (desktop-save-mode 1)
   (dolist (mode '(dired-mode Info-mode fundamental-mode))
     (add-to-list 'desktop-modes-not-to-save mode)))
+;; use-package: desktop:1 ends here
 
+;; [[file:init.org::*use-package: ghostel][use-package: ghostel:1]]
 ;; (use-package ghostel
 ;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
+;; use-package: ghostel:1 ends here
 
+;; [[file:init.org::*use-package: org][use-package: org:1]]
 (use-package org
   :bind (("C-c a" . org-agenda))
   :config
@@ -172,12 +196,16 @@
               (push '("[X]" . "☑") prettify-symbols-alist)
               (push '("[-]" . "❍") prettify-symbols-alist)
               (prettify-symbols-mode 1))))
+;; use-package: org:1 ends here
 
+;; [[file:init.org::*use-package: python][use-package: python:1]]
 (use-package python
   :custom
   (major-mode-remap-alist '((python-mode . python-ts-mode)))
   (python-shell-interpreter "python3"))
+;; use-package: python:1 ends here
 
+;; [[file:init.org::*use-package: cc-mode（C++ IDE）][use-package: cc-mode（C++ IDE）:1]]
 (use-package cc-mode
   :bind
   (("C-c o" . ff-find-other-file)
@@ -189,12 +217,16 @@
     (c-set-offset 'case-label 2);; indent case labels by 2 spaces
     (c-set-offset 'innamespace 0))
   (add-hook 'c++-mode-hook 'chromium-c++-mode-hook))
+;; use-package: cc-mode（C++ IDE）:1 ends here
 
+;; [[file:init.org::*use-package: ediff][use-package: ediff:1]]
 (use-package ediff
   :custom
   (ediff-split-window-function #'split-window-horizontally)
   (ediff-merge-split-window-function #'split-window-horizontally))
+;; use-package: ediff:1 ends here
 
+;; [[file:init.org::*use-package: magit][use-package: magit:1]]
 ;;; magit mode
 ;(global-auto-revert-mode 1)
 (use-package magit
@@ -228,7 +260,9 @@
           (delete my/magit-dotfiles-git-dir
                   (delete my/magit-dotfiles-work-tree
                           magit-git-global-arguments)))))
+;; use-package: magit:1 ends here
 
+;; [[file:init.org::*use-package: vertico][use-package: vertico:1]]
 ;;; minibuffer and search(find/grep)
 ;; Enable Vertico.
 (use-package vertico
@@ -252,7 +286,9 @@
                         :extend t
                         :box '(:line-width -1 :color "#888888")
                         :underline nil)))
+;; use-package: vertico:1 ends here
 
+;; [[file:init.org::*use-package: marginalia][use-package: marginalia:1]]
 ;; marginalia file information
 (use-package marginalia
   :ensure t
@@ -263,7 +299,9 @@
 ;; (use-package savehist
 ;;   :init
 ;;   (savehist-mode))
+;; use-package: marginalia:1 ends here
 
+;; [[file:init.org::*use-package: orderless][use-package: orderless:1]]
 ;; Optionally use the `orderless' completion style.
 (use-package orderless
   :custom
@@ -273,7 +311,9 @@
   (completion-styles '(orderless basic))
   (completion-category-defaults nil)
   (completion-category-overrides '((file (styles partial-completion)))))
+;; use-package: orderless:1 ends here
 
+;; [[file:init.org::*use-package: consult][use-package: consult:1]]
 ;; consult
 (use-package consult
   :ensure t
@@ -305,7 +345,9 @@
   (set-face-attribute 'consult-line-number nil
                       :foreground (face-attribute 'warning :foreground)
                       :weight 'normal))
+;; use-package: consult:1 ends here
 
+;; [[file:init.org::*use-package: gt（翻译）][use-package: gt（翻译）:1]]
 ;;; translate
 (use-package gt
   :ensure t
@@ -317,7 +359,9 @@
          :taker   (gt-taker :langs '(en zh ja))
          :engines (list (gt-google-engine))
          :render  (gt-buffer-render :dislike-header t))))
+;; use-package: gt（翻译）:1 ends here
 
+;; [[file:init.org::*use-package: doom-modeline][use-package: doom-modeline:1]]
 ;;; doom modeline
 (use-package doom-modeline
   :ensure t
@@ -334,7 +378,9 @@
         display-time-interval 1
         display-time-default-load-average nil)
   (display-time-mode 1))
+;; use-package: doom-modeline:1 ends here
 
+;; [[file:init.org::*use-package: slime][use-package: slime:1]]
 ;;; lisp
 ;; slime
 (use-package slime
@@ -350,3 +396,4 @@
                  slime-mrepl)))
 
 ;;; end of init
+;; use-package: slime:1 ends here

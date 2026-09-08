@@ -1,3 +1,5 @@
 [user]
 	email = nil@ciaos.rocks
 	name = Nil
+[init]
+	defaultBranch = master

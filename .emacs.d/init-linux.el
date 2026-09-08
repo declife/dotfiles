@@ -3,34 +3,21 @@
 ;;; code:
 
 ;;package
+(require 'package)
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
                          ("gnu" . "https://elpa.gnu.org/packages/")))
 
-(require 'package)
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(load custom-file 'noerror)
 
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(package-selected-packages
-   '(2048-game company consult doom-modeline flycheck gptel gt magit
-               marginalia orderless projectile slime
-               transient vertico vterm zenburn-theme)))
 (when (cl-find-if-not #'package-installed-p package-selected-packages)
   (package-refresh-contents)
   (mapc #'package-install package-selected-packages))
 
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
 
 ;;; themes
-;;(load-theme 'zenburn t)
-(load-theme 'solarized-light t)
+(load-theme 'zenburn t)
+;;(load-theme 'solarized-light t)
 ;;; General settings
 (setq inhibit-startup-message t)       ;; Disable the startup message
 (which-key-mode)                       ;; which key
@@ -157,13 +144,46 @@
 
 (add-hook 'c++-mode-hook 'chromium-c++-mode-hook)
 
+;;; ediff
+(use-package ediff
+  :custom
+  (ediff-split-window-function #'split-window-horizontally)
+  (ediff-merge-split-window-function #'split-window-horizontally))
+
 ;;; magit mode
 ;(global-auto-revert-mode 1)
 
+(use-package magit
+  ;; :bind
+  ;; (("C-c d" . my/magit-enable-dotfiles)
+  ;;  ("C-c q" . my/magit-disable-dotfiles))
 
-;(setq magit-ediff-dwim-show-on-hunks nil)
-(setq ediff-split-window-function 'split-window-horizontally)
-(setq ediff-merge-split-window-function 'split-window-horizontally)
+  :config
+  ;; (setq magit-ediff-dwim-show-on-hunks nil)
+
+  ;; Magit dotfiles
+  (defvar my/magit-dotfiles-git-dir
+    (concat "--git-dir=" (expand-file-name "~/.dotfiles")))
+
+  (defvar my/magit-dotfiles-work-tree
+    (concat "--work-tree=" (expand-file-name "~")))
+
+  (defun magit-dotfiles ()
+    (interactive)
+    (add-to-list 'magit-git-global-arguments
+                 my/magit-dotfiles-git-dir
+                 t)
+    (add-to-list 'magit-git-global-arguments
+                 my/magit-dotfiles-work-tree
+                 t)
+    (magit-status))
+
+  (defun magit-disable-dotfiles ()
+    (interactive)
+    (setq magit-git-global-arguments
+          (delete my/magit-dotfiles-git-dir
+                  (delete my/magit-dotfiles-work-tree
+                          magit-git-global-arguments)))))
 
 ;;; minibuffer and search(find/grep)
 ;; Enable Vertico.

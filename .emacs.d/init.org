@@ -1,0 +1,742 @@
+#+TITLE: Emacs Configuration
+#+AUTHOR: Nil
+#+PROPERTY: header-args:emacs-lisp :mkdirp yes :comments link
+
+- =early-init.el=
+- =init.el=
+- =init-linux.el=
+- =init-macos.el=
+- =custom.el=
+
+  =C-c C-v t= =org-babel-tangle=
+
+* Early Init                                                     :early:
+:PROPERTIES:
+:header-args:emacs-lisp: :tangle ~/.emacs.d/early-init.el
+:END:
+
+#+begin_src emacs-lisp
+  ;; -*- lexical-binding: t; -*-
+
+  (setq gc-cons-threshold most-positive-fixnum)
+  (add-hook 'emacs-startup-hook
+            (lambda ()
+              (setq gc-cons-threshold (* 32 1024 1024)
+                    gc-cons-percentage 0.1)))
+
+  (tool-bar-mode -1)                     ;; Disable the toolbar
+  (menu-bar-mode -1)                     ;; Disable the menu bar
+  (scroll-bar-mode -1)                   ;; Disable the scroll bar
+
+  (setq frame-resize-pixelwise t)
+  ;;(setq frame-inhibit-implied-resize t)
+#+end_src
+
+* Init                                                           :init:
+:PROPERTIES:
+:header-args:emacs-lisp: :tangle ~/.emacs.d/init.el
+:END:
+
+#+begin_src emacs-lisp
+  ;;; Start of init.el  -*- lexical-binding: t; -*-
+
+  (cond
+   ((eq system-type 'darwin) ;; macOS
+    (load (expand-file-name "init-macos.el" user-emacs-directory))
+    (setq custom-file (expand-file-name "init-macos.el" user-emac;; s-directory)))
+
+   ((eq system-type 'gnu/linux) ;; Linux
+    (load (expand-file-name "init-linux.el" user-emacs-directory))
+    (setq custom-file (expand-file-name "init-linux.el" user-emacs-directory)))
+
+   ((eq system-type 'windows-nt) ;; Windows
+    (load (expand-file-name "init-windows.el" user-emacs-directory))
+    (setq custom-file (expand-file-name "init-windows.el" user-emacs-directory)))
+
+   (t
+    (message "Unknown system type: %s" system-type)))
+#+end_src
+
+* Linux                                                          :linux:
+:PROPERTIES:
+:header-args:emacs-lisp: :tangle ~/.emacs.d/init-linux.el
+:END:
+
+** 启动引导（package.el 初始化，不属于任何单一 use-package）
+
+#+begin_src emacs-lisp
+  ;; ;;; Start of init.el  -*- lexical-binding: t; -*-
+
+  ;;; code:
+
+  ;;package
+  (require 'package)
+  (setq package-archives '(("melpa" . "https://melpa.org/packages/")
+                           ("gnu" . "https://elpa.gnu.org/packages/")))
+
+  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+  (load custom-file 'noerror)
+
+  (when (cl-find-if-not #'package-installed-p package-selected-packages)
+    (package-refresh-contents)
+    (mapc #'package-install package-selected-packages))
+#+end_src
+
+** use-package: zenburn-theme
+
+#+begin_src emacs-lisp
+  (use-package zenburn-theme
+    :ensure t
+    :config
+    (load-theme 'zenburn t))
+    ;;(load-theme 'solarized-light t)
+#+end_src
+
+** use-package: emacs（内置通用设置 + 字体 + minibuffer）
+
+#+begin_src emacs-lisp
+  (use-package emacs
+    :custom
+    (inhibit-startup-message t)          ;; Disable the startup message
+    (column-number-mode t)               ;; Show colume numbers
+    (indent-tabs-mode nil)
+    (tab-width 4)
+    ;; Enable context menu. `vertico-multiform-mode' adds a menu in the minibuffer
+    ;; to switch display modes.
+    (context-menu-mode t)
+    ;; Support opening new minibuffers from inside existing minibuffers.
+    (enable-recursive-minibuffers t)
+    ;; Hide commands in M-x which do not work in the current mode.  Vertico
+    ;; commands are hidden in normal buffers. This setting is useful beyond
+    ;; Vertico.
+    (read-extended-command-predicate #'command-completion-default-include-p)
+    ;; Do not allow the cursor in the minibuffer prompt
+    (minibuffer-prompt-properties
+     '(read-only t cursor-intangible t face minibuffer-prompt))
+
+    :bind
+    (("C-x �" . shrink-window)) ;; shrink window
+
+    :init
+    (defvar my/font-family "Maple Mono NF CN")
+    (defvar my/font-size 14)
+
+    (defun my/setup-fonts (&rest _)
+      (when (display-graphic-p)
+        (let ((font (format "%s-%d" my/font-family my/font-size)))
+          (set-face-attribute 'default nil :font font)
+          (add-to-list 'default-frame-alist (cons 'font font))
+          (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
+            (set-face-attribute face nil :family my/font-family :height 1.0))
+          (set-face-attribute 'bold   nil :family my/font-family :weight 'bold)
+          (set-face-attribute 'italic nil :family my/font-family :slant 'italic))))
+
+    :config
+    (windmove-default-keybindings)       ;; windows move
+    ;;(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
+    (my/setup-fonts)
+    (advice-add 'load-theme :after #'my/setup-fonts))
+#+end_src
+
+** use-package: which-key
+
+#+begin_src emacs-lisp
+  (use-package which-key
+    :config
+    (which-key-mode))
+#+end_src
+
+** use-package: ibuffer
+
+#+begin_src emacs-lisp
+  (use-package ibuffer
+    :bind ("C-x C-b" . ibuffer)) ;; Better buffer management
+#+end_src
+
+** use-package: display-line-numbers
+
+#+begin_src emacs-lisp
+  (use-package display-line-numbers
+    :config
+    (global-display-line-numbers-mode t)) ;; Show line numbers
+#+end_src
+
+** use-package: isearch
+
+#+begin_src emacs-lisp
+  (use-package isearch
+    :custom
+    (isearch-lazy-count t)
+    (lazy-count-prefix-format nil)
+    (lazy-count-suffix-format "   (%s/%s)"))
+#+end_src
+
+** use-package: compile
+
+#+begin_src emacs-lisp
+  (use-package compile
+    :config
+    (require 'ansi-color)
+    (defun colorize-compilation-buffer ()
+      (let ((inhibit-read-only t))
+        (ansi-color-apply-on-region (point-min) (point-max))))
+    (add-hook 'compilation-filter-hook 'colorize-compilation-buffer))
+#+end_src
+
+** use-package: files（备份与自动保存）
+
+#+begin_src emacs-lisp
+  (use-package files
+    :custom
+    ;; Set up a file backup directory
+    (backup-directory-alist '(("." . "~/.emacs.d/backups/")))
+    (backup-by-copying t)    ;; Avoid symlinks
+    (version-control t)      ;; Use version numbers on backups
+    (delete-old-versions t)  ;; Delete excess backups
+    (kept-new-versions 20)
+    (kept-old-versions 5)
+
+    :init
+    ;; Set up a file autosave directory
+    (defvar my-auto-save-folder (concat "~/.emacs.d/auto-save/")); folder for auto-saves
+    (setq auto-save-list-file-prefix "~/.emacs.d/auto-save/.saves-"); set prefix for auto-saves
+    (setq auto-save-file-name-transforms `((".*" ,my-auto-save-folder t))); location for all auto-save files
+    (setq tramp-auto-save-directory my-auto-save-folder)); auto-save tramp files in local directory
+#+end_src
+
+** use-package: window（display-buffer-alist）
+
+#+begin_src emacs-lisp
+  (use-package window
+    :custom
+    (display-buffer-alist
+     '(("\\*xref\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
+       ("\\*grep\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
+       ("\\*Org Agenda\\*" . ((display-buffer-at-bottom))))))
+#+end_src
+
+** use-package: vterm
+
+#+begin_src emacs-lisp
+  (use-package vterm
+    :bind ("C-c v" . my/vterm-new)
+    :config
+    ;; Create numbered vterm buffers easily
+    (defun my/vterm-new ()
+      "Create a new vterm buffer."
+      (interactive)
+      (let ((buffer-name (read-string "vterm buffer name: ")))
+        (vterm (concat "*vterm-" buffer-name "*")))))
+#+end_src
+
+** use-package: desktop
+
+#+begin_src emacs-lisp
+  (use-package desktop
+    :custom
+    (desktop-save t)                          ;; no ask when exit
+    (desktop-restore-eager 5)                 ;; restore 5 buffer
+    (desktop-lazy-idle-delay 1)               ;; load after delay 1s
+    (desktop-lazy-verbose nil)                ;; not show lazy load info
+    (desktop-auto-save-timeout 60)            ;;
+    (desktop-load-locked-desktop 'check-pid)  ;;
+    (desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
+
+    :config
+    ;; restart with saved buffer
+    (desktop-save-mode 1)
+    (dolist (mode '(dired-mode Info-mode fundamental-mode))
+      (add-to-list 'desktop-modes-not-to-save mode)))
+
+  ;;; ghostel（未启用）
+  ;; (use-package ghostel
+  ;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
+#+end_src
+
+** use-package: org
+
+#+begin_src emacs-lisp
+  (use-package org
+    :bind (("C-c a" . org-agenda))
+    :config
+    ;; org-tempo
+    (require 'org-tempo)
+
+    ;; src block templates
+    (add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp"))
+    (add-to-list 'org-structure-template-alist '("cpp" . "src cpp"))
+    (add-to-list 'org-structure-template-alist '("p" . "src python"))
+    (add-to-list 'org-structure-template-alist '("sh" . "src sh"))
+
+    ;; babel
+    (setq org-babel-python-command "python3")
+    (org-babel-do-load-languages
+     'org-babel-load-languages
+     '((python . t)
+       (C      . t)
+       (shell  . t)))
+
+    ;; org-mode hooks
+    (add-hook 'org-mode-hook
+              (lambda ()
+                ;; disable pairing of < and >
+                (modify-syntax-entry ?< ".")
+                (modify-syntax-entry ?> ".")
+
+                ;; prettify checkboxes
+                (push '("[ ]" . "☐") prettify-symbols-alist)
+                (push '("[X]" . "☑") prettify-symbols-alist)
+                (push '("[-]" . "❍") prettify-symbols-alist)
+                (prettify-symbols-mode 1))))
+#+end_src
+
+** use-package: python
+
+#+begin_src emacs-lisp
+  (use-package python
+    :custom
+    (major-mode-remap-alist '((python-mode . python-ts-mode)))
+    (python-shell-interpreter "python3"))
+#+end_src
+
+** use-package: cc-mode（C++ IDE）
+
+#+begin_src emacs-lisp
+  (use-package cc-mode
+    :bind
+    (("C-c o" . ff-find-other-file)
+     ("C-c r" . (lambda () (interactive) (revert-buffer nil t))))
+    :config
+    (defun chromium-c++-mode-hook ()
+      (setq c-basic-offset 2)     ;; indentation width
+      (setq indent-tabs-mode nil) ;;
+      (c-set-offset 'case-label 2);; indent case labels by 2 spaces
+      (c-set-offset 'innamespace 0))
+    (add-hook 'c++-mode-hook 'chromium-c++-mode-hook))
+#+end_src
+
+** use-package: ediff
+
+#+begin_src emacs-lisp
+  (use-package ediff
+    :custom
+    (ediff-split-window-function #'split-window-horizontally)
+    (ediff-merge-split-window-function #'split-window-horizontally))
+#+end_src
+
+** use-package: magit
+
+#+begin_src emacs-lisp
+  ;;; magit mode
+  ;(global-auto-revert-mode 1)
+  (use-package magit
+    ;; :bind
+    ;; (("C-c d" . my/magit-enable-dotfiles)
+    ;;  ("C-c q" . my/magit-disable-dotfiles))
+
+    :config
+    ;; (setq magit-ediff-dwim-show-on-hunks nil)
+
+    ;; Magit dotfiles
+    (defvar my/magit-dotfiles-git-dir
+      (concat "--git-dir=" (expand-file-name "~/.dotfiles")))
+
+    (defvar my/magit-dotfiles-work-tree
+      (concat "--work-tree=" (expand-file-name "~")))
+
+    (defun magit-dotfiles ()
+      (interactive)
+      (add-to-list 'magit-git-global-arguments
+                   my/magit-dotfiles-git-dir
+                   t)
+      (add-to-list 'magit-git-global-arguments
+                   my/magit-dotfiles-work-tree
+                   t)
+      (magit-status))
+
+    (defun magit-disable-dotfiles ()
+      (interactive)
+      (setq magit-git-global-arguments
+            (delete my/magit-dotfiles-git-dir
+                    (delete my/magit-dotfiles-work-tree
+                            magit-git-global-arguments)))))
+#+end_src
+
+** use-package: vertico
+
+#+begin_src emacs-lisp
+  ;;; minibuffer and search(find/grep)
+  ;; Enable Vertico.
+  (use-package vertico
+    :init
+    (vertico-mode)
+    :custom
+    (vertico-scroll-margin 0) ;; Different scroll margin
+    (vertico-count 20) ;; Show more candidates
+    (vertico-count-format '("[%2s] " . "%s/%s"))
+    (vertico-resize t) ;; Grow and shrink the Vertico minibuffer
+    (vertico-group-format "%s")
+    ;; (vertico-cycle t) ;; Enable cycling for `vertico-next/previous'
+    :config
+    (set-face-attribute 'vertico-group-title nil
+                        :underline t
+                        :weight 'normal
+                        :background nil)
+    (with-eval-after-load 'zenburn-theme
+      (set-face-attribute 'vertico-current nil
+                          :background "#5e5e5c"
+                          :extend t
+                          :box '(:line-width -1 :color "#888888")
+                          :underline nil)))
+#+end_src
+
+** use-package: marginalia
+
+#+begin_src emacs-lisp
+  ;; marginalia file information
+  (use-package marginalia
+    :ensure t
+    :config
+    (marginalia-mode 1))
+
+  ;; Persist history over Emacs restarts. Vertico sorts by history position.
+  ;; (use-package savehist
+  ;;   :init
+  ;;   (savehist-mode))
+#+end_src
+
+** use-package: orderless
+
+#+begin_src emacs-lisp
+  ;; Optionally use the `orderless' completion style.
+  (use-package orderless
+    :custom
+    ;; Configure a custom style dispatcher (see the Consult wiki)
+    ;; (orderless-style-dispatchers '(+orderless-consult-dispatch orderless-affix-dispatch))
+    ;; (orderless-component-separator #'orderless-escapable-split-on-space)
+    (completion-styles '(orderless basic))
+    (completion-category-defaults nil)
+    (completion-category-overrides '((file (styles partial-completion)))))
+#+end_src
+
+** use-package: consult
+
+#+begin_src emacs-lisp
+  ;; consult
+  (use-package consult
+    :ensure t
+    :bind
+    (;; shortcut
+  ;;   ("C-s" . consult-line)             ;; search in current buffer
+     ("C-M-l" . consult-imenu)          ;; jump to function markup
+     ("M-y" . consult-yank-pop)         ;; key-ring
+     ("C-c h" . consult-history)        ;; minibuffer history
+     ("C-c m" . consult-mode-command)   ;; command list of current major-mode
+     ("C-c f" . consult-fd)             ;; fd
+     ("C-c g" . consult-ripgrep)        ;; ripgrep
+     ("C-c b" . consult-buffer)        ;; consult-buffer
+     )
+    :hook
+    (completion-list-mode . consult-preview-at-point-mode) ;; preview support
+    :init
+    ;; obtain project root
+    (setq consult-project-root-function
+          (lambda ()
+            (when-let* (project (project-current))
+              (car (project-roots project)))))
+    :custom
+    (consult-preview-key "C-<return>") ;; preview manually M-.
+    :config
+    (set-face-attribute 'consult-file nil
+                        :foreground (face-attribute 'font-lock-constant-face :foreground)
+                        :weight 'normal)
+    (set-face-attribute 'consult-line-number nil
+                        :foreground (face-attribute 'warning :foreground)
+                        :weight 'normal))
+#+end_src
+
+** use-package: gt（翻译）
+
+#+begin_src emacs-lisp
+  ;;; translate
+  (use-package gt
+    :ensure t
+    :bind ("C-c t" . gt-translate)
+    :custom (gt-polyglot-p t)
+    :config
+    (setq gt-default-translator
+          (gt-translator
+           :taker   (gt-taker :langs '(en zh ja))
+           :engines (list (gt-google-engine))
+           :render  (gt-buffer-render :dislike-header t))))
+#+end_src
+
+** use-package: doom-modeline
+
+#+begin_src emacs-lisp
+  ;;; doom modeline
+  (use-package doom-modeline
+    :ensure t
+    :hook (after-init . doom-modeline-mode)
+    :custom
+    (doom-modeline-vcs-max-length 20)
+    ;(doom-modeline-minor-modes t)
+    ;(doom-modeline-buffer-file-name-style 'relative-from-project)
+    (doom-modeline-buffer-file-name-style 'truncate-from-project)
+    (doom-modeline-buffer-encoding t)
+    :config
+    ;; set time clock
+    (setq display-time-format "%H:%M:%S, %a %m/%d"
+          display-time-interval 1
+          display-time-default-load-average nil)
+    (display-time-mode 1))
+#+end_src
+
+** use-package: slime
+
+#+begin_src emacs-lisp
+  ;;; lisp
+  ;; slime
+  (use-package slime
+    :ensure t
+    :commands (slime slime-mode)
+    :mode ("\\.cl\\'" . lisp-mode)
+    :init
+    (setq inferior-lisp-program "sbcl")
+    :config
+    (slime-setup '(slime-fancy
+                   slime-quicklisp
+                   slime-asdf
+                   slime-mrepl)))
+
+  ;;; end of init
+#+end_src
+* MacOS                                                          :macos:
+:PROPERTIES:
+:header-args:emacs-lisp: :tangle ~/.emacs.d/init-macos.el
+:END:
+
+#+begin_src emacs-lisp
+  ;;; Start of init.el  -*- lexical-binding: t; -*-
+
+  ;;Set up package management
+  (require 'package)
+
+  ;;; code:
+
+  ;;package
+  (setq package-archives '(("melpa" . "https://melpa.org/packages/")
+                           ("gnu" . "https://elpa.gnu.org/packages/")))
+  (package-initialize)
+
+  ;;; Analyze Emacs startup performance
+  ;; (use-package benchmark-init
+  ;;   :ensure t
+  ;;   :init (benchmark-init/activate)
+  ;;   :hook (after-init . benchmark-init/deactivate))
+
+
+  (custom-set-variables
+   ;; custom-set-variables was added by Custom.
+   ;; If you edit it by hand, you could mess it up, so be careful.
+   ;; Your init file should contain only one such instance.
+   ;; If there is more than one, they won't work right.
+   '(org-agenda-files '("~/project/document/alpine.org"))
+   '(package-selected-packages
+     '(avy company flycheck magit mozc vterm yasnippet vertico orderless consult
+           zenburn-theme)))
+
+  (when (cl-find-if-not #'package-installed-p package-selected-packages)
+    (package-refresh-contents)
+    (mapc #'package-install package-selected-packages))
+
+  (custom-set-faces
+   ;; custom-set-faces was added by Custom.
+   ;; If you edit it by hand, you could mess it up, so be careful.
+   ;; Your init file should contain only one such instance.
+   ;; If there is more than one, they won't work right.
+   )
+
+  ;;; themes
+  (load-theme 'zenburn t)
+
+  ;;; General settings
+  (setq inhibit-startup-message t)       ;; Disable the startup message
+  (tool-bar-mode -1)                     ;; Disable the toolbar
+  (menu-bar-mode -1)                     ;; Disable the menu bar
+  (scroll-bar-mode -1)                   ;; Disable the scroll bar
+  (windmove-default-keybindings)         ;; windows move
+  (global-display-line-numbers-mode t)   ;; Show line numbers
+  (setq column-number-mode t)   ;; Show colume numbers
+  (global-set-key (kbd "C-x C-b") 'ibuffer) ;; Better buffer management
+  (global-set-key (kbd "M-SPC") 'set-mark-command)
+
+  (setq-default indent-tabs-mode nil)    ;;tab key indent
+  (setq-default tab-width 4)             ;;tab key width
+
+  ;; Set up a file backup directory
+  (setq backup-directory-alist '(("." . "~/.emacs.d/backups/"))
+        backup-by-copying t    ;; Avoid symlinks
+        version-control t      ;; Use version numbers on backups
+        delete-old-versions t  ;; Delete excess backups
+        kept-new-versions 20
+        kept-old-versions 5)
+  ;; Set up a file autosave directory
+  (defvar my-auto-save-folder (concat "~/.emacs.d/auto-save/")); folder for auto-saves
+  (setq auto-save-list-file-prefix "~/.emacs.d/auto-save/.saves-"); set prefix for auto-saves 
+  (setq auto-save-file-name-transforms `((".*" ,my-auto-save-folder t))); location for all auto-save files
+  (setq tramp-auto-save-directory my-auto-save-folder); auto-save tramp files in local directory
+  (desktop-save-mode 1)
+  ;; (setq desktop-load-restore-eager 0)
+
+  ;; compilation
+  (require 'ansi-color)
+  (defun colorize-compilation-buffer ()
+    (let ((inhibit-read-only t))
+      (ansi-color-apply-on-region (point-min) (point-max))))
+  (add-hook 'compilation-filter-hook 'colorize-compilation-buffer)
+
+  ;; i-search lazy-count
+  (setq isearch-lazy-count t)
+  (setq lazy-count-prefix-format nil)
+  (setq lazy-count-suffix-format "   (%s/%s)")
+
+  ;; display buffer at bottom
+  (setq display-buffer-alist
+        '(("\\*xref\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
+  	("\\*grep\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
+          ("\\*Org Agenda\\*" . ((display-buffer-at-bottom)))))
+
+  ;; set time clock
+  (setq display-time-format "%a %m/%d, %H:%M:%S")
+  (setq display-time-interval 1)
+  (setq display-time-default-load-average nil)
+  (display-time-mode 1)
+
+  ;;; magit mode
+  ;(setq magit-ediff-dwim-show-on-hunks nil)
+  (setq ediff-split-window-function 'split-window-horizontally)
+  (setq ediff-merge-split-window-function 'split-window-horizontally)
+
+
+  ;;; company-mode
+  (add-hook 'after-init-hook 'global-company-mode)
+
+  ;;; org-mode
+  ;; org-agenda
+  (setq org-agenda-files '("~/project/document/org")
+        org-agenda-include-diary t
+        )
+  (global-set-key (kbd "C-c a") 'org-agenda)
+  ;; disable pairing of < and > in org-mode src blocks
+  (add-hook 'org-mode-hook
+            (lambda ()
+              (modify-syntax-entry ?< ".")
+              (modify-syntax-entry ?> ".")))
+
+  ;; org-mode src blocks
+  (setq org-babel-python-command "python3")
+  (org-babel-do-load-languages
+   'org-babel-load-languages '((python . t) (C . t) (shell . t)))
+
+  ;; set checkbox
+  (add-hook 'org-mode-hook (lambda ()
+    "Beautify Org Checkbox Symbol"
+    (push '("[ ]" . "☐") prettify-symbols-alist)
+    (push '("[X]" . "☑") prettify-symbols-alist)
+    (push '("[-]" . "❍") prettify-symbols-alist)
+    (prettify-symbols-mode)))
+
+  ;; python mode
+  (setq major-mode-remap-alist
+        '((python-mode . python-ts-mode)))
+  (setq python-shell-interpreter "python3")
+
+  ;;; C++ IDE
+  (which-key-mode)
+  (defun chromium-c++-mode-hook ()
+    (setq c-basic-offset 2)     ;; indentation width
+    (setq indent-tabs-mode nil) ;;
+    (c-set-offset 'case-label 2);; indent case labels by 2 spaces
+    (c-set-offset 'innamespace 0))
+
+  (add-hook 'c++-mode-hook 'chromium-c++-mode-hook)
+
+  ;;;search and navigatio consult && minibuffer vertico
+
+  ;; consult
+  (use-package consult
+    :ensure t
+    :bind
+    (;;
+     ("C-s" . consult-line)             ;; buffer
+     ("C-M-l" . consult-imenu)          ;;
+     ("M-y" . consult-yank-pop)         ;; kill-ring
+     ("C-c h" . consult-history)        ;; minibuffer
+     ("C-c m" . consult-mode-command)   ;; major-mode
+     ("C-c g" . consult-ripgrep)        ;; ripgrep
+     )
+    :hook
+    (completion-list-mode . consult-preview-at-point-mode)
+    :init
+    ;;project.el
+    (setq consult-project-root-function
+          (lambda ()
+            (when-let* (project (project-current))
+              (car (project-roots project)))))
+    :custom
+    (consult-preview-key "M-.")
+  )
+
+  ;; Enable Vertico.
+  (use-package vertico
+    :custom
+    ;; (vertico-scroll-margin 0) ;; Different scroll margin
+    (vertico-count 10) ;; Show more candidates
+    (vertico-resize t) ;; Grow and shrink the Vertico minibuffer
+    ;; (vertico-cycle t) ;; Enable cycling for `vertico-next/previous'
+    :init
+    (vertico-mode))
+
+  ;; Persist history over Emacs restarts. Vertico sorts by history position.
+  (use-package savehist
+    :init
+    (savehist-mode))
+
+  ;; Emacs minibuffer configurations.
+  (use-package emacs
+    :custom
+    ;; Enable context menu. `vertico-multiform-mode' adds a menu in the minibuffer
+    ;; to switch display modes.
+    (context-menu-mode t)
+    ;; Support opening new minibuffers from inside existing minibuffers.
+    (enable-recursive-minibuffers t)
+    ;; Hide commands in M-x which do not work in the current mode.  Vertico
+    ;; commands are hidden in normal buffers. This setting is useful beyond
+    ;; Vertico.
+    (read-extended-command-predicate #'command-completion-default-include-p)
+    ;; Do not allow the cursor in the minibuffer prompt
+    (minibuffer-prompt-properties
+     '(read-only t cursor-intangible t face minibuffer-prompt)))
+
+  ;; Optionally use the `orderless' completion style.
+  (use-package orderless
+    :custom
+    ;; Configure a custom style dispatcher (see the Consult wiki)
+    ;; (orderless-style-dispatchers '(+orderless-consult-dispatch orderless-affix-dispatch))
+    ;; (orderless-component-separator #'orderless-escapable-split-on-space)
+    (completion-styles '(orderless basic))
+    (completion-category-defaults nil)
+    (completion-category-overrides '((file (styles partial-completion)))))
+
+  (setq exec-path (append exec-path '("/usr/local/bin")))
+
+
+  ;;(put 'magit-clean 'disabled nil)
+#+end_src
+
+* Local Variables                                                :noexport:
+#          tangle       el
+# Local Variables:
+# eval: (add-hook 'after-save-hook (lambda () (org-babel-tangle)) nil t)
+# End:

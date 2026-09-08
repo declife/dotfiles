@@ -14,85 +14,133 @@
   (package-refresh-contents)
   (mapc #'package-install package-selected-packages))
 
+(use-package zenburn-theme
+  :ensure t
+  :config
+  (load-theme 'zenburn t))
+  ;;(load-theme 'solarized-light t)
 
-;;; themes
-(load-theme 'zenburn t)
-;;(load-theme 'solarized-light t)
-;;; General settings
-(setq inhibit-startup-message t)       ;; Disable the startup message
-(which-key-mode)                       ;; which key
-(windmove-default-keybindings)         ;; windows move
-(global-display-line-numbers-mode t)   ;; Show line numbers
-(setq column-number-mode t)            ;; Show colume numbers
-(global-set-key (kbd "C-x C-b") 'ibuffer) ;; Better buffer management
-(global-set-key (kbd "C-x ¥") 'shrink-window) ;; shrink window
-;(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
+(use-package emacs
+  :custom
+  (inhibit-startup-message t)          ;; Disable the startup message
+  (column-number-mode t)               ;; Show colume numbers
+  (indent-tabs-mode nil)
+  (tab-width 4)
+  ;; Enable context menu. `vertico-multiform-mode' adds a menu in the minibuffer
+  ;; to switch display modes.
+  (context-menu-mode t)
+  ;; Support opening new minibuffers from inside existing minibuffers.
+  (enable-recursive-minibuffers t)
+  ;; Hide commands in M-x which do not work in the current mode.  Vertico
+  ;; commands are hidden in normal buffers. This setting is useful beyond
+  ;; Vertico.
+  (read-extended-command-predicate #'command-completion-default-include-p)
+  ;; Do not allow the cursor in the minibuffer prompt
+  (minibuffer-prompt-properties
+   '(read-only t cursor-intangible t face minibuffer-prompt))
 
-;; indent
-(setq-default indent-tabs-mode nil)
-(setq-default tab-width 4)
+  :bind
+  (("C-x �" . shrink-window)) ;; shrink window
 
-;; i-search lazy-count
-(setq isearch-lazy-count t)
-(setq lazy-count-prefix-format nil)
-(setq lazy-count-suffix-format "   (%s/%s)")
+  :init
+  (defvar my/font-family "Maple Mono NF CN")
+  (defvar my/font-size 14)
 
-;; compilation 文字化け
-(require 'ansi-color)
-(defun colorize-compilation-buffer ()
-  (let ((inhibit-read-only t))
-    (ansi-color-apply-on-region (point-min) (point-max))))
-(add-hook 'compilation-filter-hook 'colorize-compilation-buffer)
+  (defun my/setup-fonts (&rest _)
+    (when (display-graphic-p)
+      (let ((font (format "%s-%d" my/font-family my/font-size)))
+        (set-face-attribute 'default nil :font font)
+        (add-to-list 'default-frame-alist (cons 'font font))
+        (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
+          (set-face-attribute face nil :family my/font-family :height 1.0))
+        (set-face-attribute 'bold   nil :family my/font-family :weight 'bold)
+        (set-face-attribute 'italic nil :family my/font-family :slant 'italic))))
 
-;; Set up a file backup directory
-(setq backup-directory-alist '(("." . "~/.emacs.d/backups/"))
-      backup-by-copying t    ;; Avoid symlinks
-      version-control t      ;; Use version numbers on backups
-      delete-old-versions t  ;; Delete excess backups
-      kept-new-versions 20
-      kept-old-versions 5)
+  :config
+  (windmove-default-keybindings)       ;; windows move
+  ;;(add-hook 'after-init-hook 'global-company-mode) ;; company-mode
+  (my/setup-fonts)
+  (advice-add 'load-theme :after #'my/setup-fonts))
 
-;; Set up a file autosave directory
-(defvar my-auto-save-folder (concat "~/.emacs.d/auto-save/")); folder for auto-saves
-(setq auto-save-list-file-prefix "~/.emacs.d/auto-save/.saves-"); set prefix for auto-saves 
-(setq auto-save-file-name-transforms `((".*" ,my-auto-save-folder t))); location for all auto-save files
-(setq tramp-auto-save-directory my-auto-save-folder); auto-save tramp files in local directory
+(use-package which-key
+  :config
+  (which-key-mode))
 
-;; display buffer at bottom
-(setq display-buffer-alist
-      '(("\\*xref\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
-	("\\*grep\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
-        ("\\*Org Agenda\\*" . ((display-buffer-at-bottom)))))
+(use-package ibuffer
+  :bind ("C-x C-b" . ibuffer)) ;; Better buffer management
 
-;;; vterm
-;; Create numbered vterm buffers easily
-(defun my/vterm-new ()
-  "Create a new vterm buffer."
-  (interactive)
-  (let ((buffer-name (read-string "vterm buffer name: ")))
-    (vterm (concat "*vterm-" buffer-name "*"))))
-(global-set-key (kbd "C-c v") 'my/vterm-new)
+(use-package display-line-numbers
+  :config
+  (global-display-line-numbers-mode t)) ;; Show line numbers
 
-;;; desktop save mode
-;; restart with saved buffer
-(desktop-save-mode 1)
+(use-package isearch
+  :custom
+  (isearch-lazy-count t)
+  (lazy-count-prefix-format nil)
+  (lazy-count-suffix-format "   (%s/%s)"))
 
-(setq desktop-save t                          ;; no ask when exit
-      desktop-restore-eager 5                 ;; restore 5 buffer
-      desktop-lazy-idle-delay 1               ;; load after delay 1s
-      desktop-lazy-verbose nil                ;; not show lazy load info
-      desktop-auto-save-timeout 60            ;;
-      desktop-load-locked-desktop 'check-pid  ;;
-      desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
+(use-package compile
+  :config
+  (require 'ansi-color)
+  (defun colorize-compilation-buffer ()
+    (let ((inhibit-read-only t))
+      (ansi-color-apply-on-region (point-min) (point-max))))
+  (add-hook 'compilation-filter-hook 'colorize-compilation-buffer))
 
-(dolist (mode '(dired-mode Info-mode fundamental-mode))
-  (add-to-list 'desktop-modes-not-to-save mode))
+(use-package files
+  :custom
+  ;; Set up a file backup directory
+  (backup-directory-alist '(("." . "~/.emacs.d/backups/")))
+  (backup-by-copying t)    ;; Avoid symlinks
+  (version-control t)      ;; Use version numbers on backups
+  (delete-old-versions t)  ;; Delete excess backups
+  (kept-new-versions 20)
+  (kept-old-versions 5)
 
-;;; ghostel
+  :init
+  ;; Set up a file autosave directory
+  (defvar my-auto-save-folder (concat "~/.emacs.d/auto-save/")); folder for auto-saves
+  (setq auto-save-list-file-prefix "~/.emacs.d/auto-save/.saves-"); set prefix for auto-saves
+  (setq auto-save-file-name-transforms `((".*" ,my-auto-save-folder t))); location for all auto-save files
+  (setq tramp-auto-save-directory my-auto-save-folder)); auto-save tramp files in local directory
+
+(use-package window
+  :custom
+  (display-buffer-alist
+   '(("\\*xref\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
+     ("\\*grep\\*" . ((display-buffer-at-bottom display-buffer-pop-up-window)))
+     ("\\*Org Agenda\\*" . ((display-buffer-at-bottom))))))
+
+(use-package vterm
+  :bind ("C-c v" . my/vterm-new)
+  :config
+  ;; Create numbered vterm buffers easily
+  (defun my/vterm-new ()
+    "Create a new vterm buffer."
+    (interactive)
+    (let ((buffer-name (read-string "vterm buffer name: ")))
+      (vterm (concat "*vterm-" buffer-name "*")))))
+
+(use-package desktop
+  :custom
+  (desktop-save t)                          ;; no ask when exit
+  (desktop-restore-eager 5)                 ;; restore 5 buffer
+  (desktop-lazy-idle-delay 1)               ;; load after delay 1s
+  (desktop-lazy-verbose nil)                ;; not show lazy load info
+  (desktop-auto-save-timeout 60)            ;;
+  (desktop-load-locked-desktop 'check-pid)  ;;
+  (desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
+
+  :config
+  ;; restart with saved buffer
+  (desktop-save-mode 1)
+  (dolist (mode '(dired-mode Info-mode fundamental-mode))
+    (add-to-list 'desktop-modes-not-to-save mode)))
+
+;;; ghostel（未启用）
 ;; (use-package ghostel
 ;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
 
-;;; org-mode
 (use-package org
   :bind (("C-c a" . org-agenda))
   :config
@@ -126,25 +174,23 @@
               (push '("[-]" . "❍") prettify-symbols-alist)
               (prettify-symbols-mode 1))))
 
-;;; python mode
-(setq major-mode-remap-alist
-      '((python-mode . python-ts-mode)))
-(setq python-shell-interpreter "python3")
+(use-package python
+  :custom
+  (major-mode-remap-alist '((python-mode . python-ts-mode)))
+  (python-shell-interpreter "python3"))
 
-;;; C++ IDE
-(global-set-key (kbd "C-c o") 'ff-find-other-file)
-(global-set-key (kbd "C-c r")
-                (lambda () (interactive) (revert-buffer nil t)))
+(use-package cc-mode
+  :bind
+  (("C-c o" . ff-find-other-file)
+   ("C-c r" . (lambda () (interactive) (revert-buffer nil t))))
+  :config
+  (defun chromium-c++-mode-hook ()
+    (setq c-basic-offset 2)     ;; indentation width
+    (setq indent-tabs-mode nil) ;;
+    (c-set-offset 'case-label 2);; indent case labels by 2 spaces
+    (c-set-offset 'innamespace 0))
+  (add-hook 'c++-mode-hook 'chromium-c++-mode-hook))
 
-(defun chromium-c++-mode-hook ()
-  (setq c-basic-offset 2)     ;; indentation width
-  (setq indent-tabs-mode nil) ;;
-  (c-set-offset 'case-label 2);; indent case labels by 2 spaces
-  (c-set-offset 'innamespace 0))
-
-(add-hook 'c++-mode-hook 'chromium-c++-mode-hook)
-
-;;; ediff
 (use-package ediff
   :custom
   (ediff-split-window-function #'split-window-horizontally)
@@ -152,7 +198,6 @@
 
 ;;; magit mode
 ;(global-auto-revert-mode 1)
-
 (use-package magit
   ;; :bind
   ;; (("C-c d" . my/magit-enable-dotfiles)
@@ -189,7 +234,7 @@
 ;; Enable Vertico.
 (use-package vertico
   :init
-  (vertico-mode)  
+  (vertico-mode)
   :custom
   (vertico-scroll-margin 0) ;; Different scroll margin
   (vertico-count 20) ;; Show more candidates
@@ -304,38 +349,5 @@
                  slime-quicklisp
                  slime-asdf
                  slime-mrepl)))
-
-(use-package emacs
-  :custom
-  ;; Enable context menu. `vertico-multiform-mode' adds a menu in the minibuffer
-  ;; to switch display modes.
-  (context-menu-mode t)
-  ;; Support opening new minibuffers from inside existing minibuffers.
-  (enable-recursive-minibuffers t)
-  ;; Hide commands in M-x which do not work in the current mode.  Vertico
-  ;; commands are hidden in normal buffers. This setting is useful beyond
-  ;; Vertico.
-  (read-extended-command-predicate #'command-completion-default-include-p)
-  ;; Do not allow the cursor in the minibuffer prompt
-  (minibuffer-prompt-properties
-   '(read-only t cursor-intangible t face minibuffer-prompt))
-
-  :init
-  (defvar my/font-family "Maple Mono NF CN")
-  (defvar my/font-size 14)
-
-  (defun my/setup-fonts (&rest _)
-    (when (display-graphic-p)
-      (let ((font (format "%s-%d" my/font-family my/font-size)))
-        (set-face-attribute 'default nil :font font)
-        (add-to-list 'default-frame-alist (cons 'font font))
-        (dolist (face '(fixed-pitch fixed-pitch-serif variable-pitch))
-          (set-face-attribute face nil :family my/font-family :height 1.0))
-        (set-face-attribute 'bold   nil :family my/font-family :weight 'bold)
-        (set-face-attribute 'italic nil :family my/font-family :slant 'italic))))
-
-  :config
-  (my/setup-fonts)
-  (advice-add 'load-theme :after #'my/setup-fonts))
 
 ;;; end of init

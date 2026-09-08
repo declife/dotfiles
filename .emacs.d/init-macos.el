@@ -70,26 +70,12 @@
 (desktop-save-mode 1)
 ;; (setq desktop-load-restore-eager 0)
 
-;; compilation 文字化け
+;; compilation
 (require 'ansi-color)
 (defun colorize-compilation-buffer ()
   (let ((inhibit-read-only t))
     (ansi-color-apply-on-region (point-min) (point-max))))
 (add-hook 'compilation-filter-hook 'colorize-compilation-buffer)
-
-;; font
-;; (defun my-better-hybird-font ()
-;;   ;; 设置混合字体
-;;   (dolist (param '(
-;;                    (font . "Noto Sans JP")
-;;     (add-to-list 'default-frame-alist param)
-;;                    ))
-;;     (add-to-list 'initial-frame-alist param)
-;;     ))
-
-;; (my-better-hybird-font)
-
-;; restart with saved buffer
 
 ;; i-search lazy-count
 (setq isearch-lazy-count t)
@@ -138,8 +124,8 @@
 (add-hook 'org-mode-hook (lambda ()
   "Beautify Org Checkbox Symbol"
   (push '("[ ]" . "☐") prettify-symbols-alist)
-  (push '("[X]" . "☑" ) prettify-symbols-alist)
-  (push '("[-]" . "❍" ) prettify-symbols-alist)
+  (push '("[X]" . "☑") prettify-symbols-alist)
+  (push '("[-]" . "❍") prettify-symbols-alist)
   (prettify-symbols-mode)))
 
 ;; python mode
@@ -163,24 +149,24 @@
 (use-package consult
   :ensure t
   :bind
-  (;; 常用命令快捷键绑定
-   ("C-s" . consult-line)             ;; 在当前 buffer 内搜索文本
-   ("C-M-l" . consult-imenu)          ;; 跳转到函数/标记
-   ("M-y" . consult-yank-pop)         ;; 更好的 kill-ring 浏览器
-   ("C-c h" . consult-history)        ;; minibuffer 历史记录
-   ("C-c m" . consult-mode-command)   ;; 当前 major-mode 的命令列表
-   ("C-c g" . consult-ripgrep)        ;; ripgrep 搜索（需安装 ripgrep）
+  (;;
+   ("C-s" . consult-line)             ;; buffer
+   ("C-M-l" . consult-imenu)          ;;
+   ("M-y" . consult-yank-pop)         ;; kill-ring
+   ("C-c h" . consult-history)        ;; minibuffer
+   ("C-c m" . consult-mode-command)   ;; major-mode
+   ("C-c g" . consult-ripgrep)        ;; ripgrep
    )
   :hook
-  (completion-list-mode . consult-preview-at-point-mode) ;; 预览支持
+  (completion-list-mode . consult-preview-at-point-mode)
   :init
-  ;; 如果你使用 project.el（Emacs 自带的项目管理），设置 consult 的项目 root 获取方式：
+  ;;project.el
   (setq consult-project-root-function
         (lambda ()
           (when-let* (project (project-current))
             (car (project-roots project)))))
   :custom
-  (consult-preview-key "M-.") ;; 手动触发预览，可以防止大项目卡顿
+  (consult-preview-key "M-.")
 )
 
 ;; Enable Vertico.

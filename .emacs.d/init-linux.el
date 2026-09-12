@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 
-;; [[file:init.org::*启动引导（package.el 初始化，不属于任何单一 use-package）][启动引导（package.el 初始化，不属于任何单一 use-package）:2]]
+;; [[file:init.org::*启动引导][启动引导:1]]
 ;;package
 (require 'package)
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
@@ -12,7 +12,7 @@
 (when (cl-find-if-not #'package-installed-p package-selected-packages)
   (package-refresh-contents)
   (mapc #'package-install package-selected-packages))
-;; 启动引导（package.el 初始化，不属于任何单一 use-package）:2 ends here
+;; 启动引导:1 ends here
 
 ;; [[file:init.org::*use-package: zenburn-theme][use-package: zenburn-theme:1]]
 (use-package zenburn-theme
@@ -236,7 +236,8 @@
 
   :config
   ;; (setq magit-ediff-dwim-show-on-hunks nil)
-
+  ;; close corfu mode
+  (add-hook 'git-commit-mode-hook (lambda () (corfu-mode -1)))
   ;; Magit dotfiles
   (defvar my/magit-dotfiles-git-dir
     (concat "--git-dir=" (expand-file-name "~/.dotfiles")))
@@ -261,6 +262,24 @@
                   (delete my/magit-dotfiles-work-tree
                           magit-git-global-arguments)))))
 ;; use-package: magit:1 ends here
+
+;; [[file:init.org::*use-package: corfu][use-package: corfu:1]]
+(use-package corfu
+  :init
+  (global-corfu-mode)
+  :custom
+  (corfu-auto t)
+  (corfu-auto-delay 0.2)
+  (corfu-auto-prefix 1))
+;; use-package: corfu:1 ends here
+
+;; [[file:init.org::*use-package: cape][use-package: cape:1]]
+(use-package cape
+  :init
+  ;; (add-to-list 'completion-at-point-functions #'cape-dabbrev)
+  ;; (add-to-list 'completion-at-point-functions #'cape-file)
+  )
+;; use-package: cape:1 ends here
 
 ;; [[file:init.org::*use-package: vertico][use-package: vertico:1]]
 ;;; minibuffer and search(find/grep)
@@ -347,7 +366,7 @@
                       :weight 'normal))
 ;; use-package: consult:1 ends here
 
-;; [[file:init.org::*use-package: gt（翻译）][use-package: gt（翻译）:1]]
+;; [[file:init.org::*use-package: gt][use-package: gt:1]]
 ;;; translate
 (use-package gt
   :ensure t
@@ -359,7 +378,7 @@
          :taker   (gt-taker :langs '(en zh ja))
          :engines (list (gt-google-engine))
          :render  (gt-buffer-render :dislike-header t))))
-;; use-package: gt（翻译）:1 ends here
+;; use-package: gt:1 ends here
 
 ;; [[file:init.org::*use-package: doom-modeline][use-package: doom-modeline:1]]
 ;;; doom modeline

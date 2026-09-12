@@ -8,9 +8,9 @@
    '("f64217e4490453cac52044afb625f71a7f034f109f4bd1ed7153768a9688701c"
      default))
  '(package-selected-packages
-   '(2048-game company consult doom-modeline flycheck gptel gt magit
-               marginalia orderless projectile slime transient vertico
-               vterm zenburn-theme))
+   '(2048-game cape company consult corfu doom-modeline flycheck gt
+               magit marginalia orderless projectile slime transient
+               vertico vterm zenburn-theme))
  '(safe-local-variable-values
    '((eval add-hook 'after-save-hook (lambda nil (org-babel-tangle)) nil
            t))))

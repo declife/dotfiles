@@ -86,21 +86,12 @@
     (mapc #'package-install package-selected-packages))
 #+end_src
 
-** use-package: zenburn-theme
-
-#+begin_src emacs-lisp
-  (use-package zenburn-theme
-    :ensure t
-    :config
-    (load-theme 'zenburn t))
-    ;;(load-theme 'solarized-light t)
-#+end_src
-
 ** use-package: emacs（内置通用设置 + 字体 + minibuffer）
 
 #+begin_src emacs-lisp
   (use-package emacs
     :custom
+    (show-trailing-whitespace t)
     (inhibit-startup-message t)          ;; Disable the startup message
     (column-number-mode t)               ;; Show colume numbers
     (indent-tabs-mode nil)
@@ -139,6 +130,27 @@
     (windmove-default-keybindings)       ;; windows move
     (my/setup-fonts)
     (advice-add 'load-theme :after #'my/setup-fonts))
+#+end_src
+
+** use-package: zenburn-theme
+
+#+begin_src emacs-lisp
+  (use-package zenburn-theme
+    :ensure t
+    :config
+    (load-theme 'zenburn t))
+    ;;(load-theme 'solarized-light t)
+#+end_src
+
+** use-package: multiple-cursors
+
+#+begin_src emacs-lisp
+  (use-package multiple-cursors
+    :ensure t
+    :bind (("C->"         . mc/mark-next-like-this)
+           ("C-<"         . mc/mark-previous-like-this)
+           ("C-c C-<"     . mc/mark-all-like-this)
+           ("C-S-c C-S-c" . mc/edit-lines)))
 #+end_src
 
 ** use-package: which-key

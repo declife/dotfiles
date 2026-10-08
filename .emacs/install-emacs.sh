@@ -18,6 +18,10 @@ echo "==> Running autogen..."
 ./autogen.sh
 
 CONFIGURE_ARGS=(
+    --with-cairo
+    --with-harfbuzz
+    --with-pgtk
+    --with-libsystemd
     --with-modules
     --with-json
     --with-tree-sitter

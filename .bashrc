@@ -12,6 +12,7 @@ PS1='[\u@\h \W]\$ '
 
 alias config='git --git-dir="$HOME/.dotfiles" --work-tree="$HOME"'
 alias wallpaper="cd $HOME/.local/share/Steam/steamapps/workshop/content/431960"
+alias nil='emacs -nw --no-desktop'
 
 eval "$(starship init bash)"
 

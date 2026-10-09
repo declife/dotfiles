@@ -1,0 +1,31 @@
+;; -*- mode: emacs-lisp; lexical-binding:t; coding: utf-8-emacs; -*-
+;; --------------------------------------------------------------------------
+;; Desktop File for Emacs
+;; --------------------------------------------------------------------------
+;; Created Fri Oct  9 12:51:20 2026
+;; Desktop file format version 208
+;; Emacs version 32.0.50
+
+;; Global section:
+(setq desktop-saved-frameset [frameset 1 (1791517880469329825 . 1000000000) (desktop . "208") "liam@nil" nil nil ((((minibuffer . t) (undecorated) (override-redirect) (font . "-    -Maple Mono NF CN-regular-normal-normal-*-19-*-*-*-d-0-iso10646-1") (border-width . 0) (internal-border-width . 0) (child-frame-border-width) (right-divider-width . 0) (bottom-divider-width . 0) (vertical-scroll-bars) (horizontal-scroll-bars) (foreground-color . "#DCDCCC") (background-color . "#3F3F3F") (mouse-color . "black") (border-color . "black") (screen-gamma) (line-spacing) (left-fringe . 8) (right-fringe . 8) (no-special-glyphs) (scroll-bar-foreground) (scroll-bar-background) (menu-bar-lines . 0) (tab-bar-lines . 0) (tool-bar-lines . 0) (title) (wait-for-wm . t) (tool-bar-position . top) (inhibit-double-buffering) (icon-type . t) (auto-raise) (auto-lower) (cursor-type . box) (scroll-bar-width . 16) (scroll-bar-height . 16) (alpha) (alpha-background) (borders-respect-alpha-background) (no-focus-on-map) (no-accept-focus) (fullscreen . maximized) (visibility . t) (skip-taskbar) (z-group) (display-type . color) (background-mode . dark) (cursor-color . "#FFFFEF") (font-parameter . "Maple Mono NF CN-14") (sticky) (environment) (last-focus-update . t) (frameset--id . "8166-250E-4E1A-05B7") (frameset--mini t . t) (height . 27) (width . 55) (modeline . t) (unsplittable) (left . 0) (top . 0) (icon-name) (display . "wayland-1") (explicit-name)) ((min-height . 4) (min-width . 10) (min-height-ignore . 3) (min-width-ignore . 4) (min-height-safe . 1) (min-width-safe . 2) (min-pixel-height . 104) (min-pixel-width . 110) (min-pixel-height-ignore . 78) (min-pixel-width-ignore . 44) (min-pixel-height-safe . 26) (min-pixel-width-safe . 22)) leaf (pixel-width . 631) (pixel-height . 690) (total-width . 57) (total-height . 26) (normal-height . 1.0) (normal-width . 1.0) (buffer "user_defaults.lua" (selected . t) (hscroll . 0) (fringes 8 8 nil nil) (margins nil) (scroll-bars nil 0 t nil 0 t nil) (vscroll . 0) (dedicated) (point . 1) (start . 1)) (prev-buffers ("*scratch*" 1 148))))])
+(setq desktop-missing-file-warning nil)
+(setq tags-file-name nil)
+(setq tags-table-list nil)
+(setq search-ring nil)
+(setq regexp-search-ring nil)
+(setq register-alist nil)
+(setq file-name-history '("kitty-themes/" "~/.config/hypr/UserConfigs/user_defaults.lua"))
+
+;; Buffer section -- buffers listed in same order as in buffer list:
+(desktop-create-buffer 208
+  "/home/liam/.config/hypr/UserConfigs/user_defaults.lua"
+  "user_defaults.lua"
+  'lua-mode
+  '(font-lock-mode display-line-numbers-mode corfu-mode)
+  1
+  '(1 t)
+  nil
+  nil
+  '((buffer-display-time 1791517869926264549 . 1000000000) (buffer-file-coding-system . undecided-unix))
+  '((mark-ring (1))))
+

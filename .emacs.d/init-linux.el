@@ -14,17 +14,10 @@
   (mapc #'package-install package-selected-packages))
 ;; 启动引导:1 ends here
 
-;; [[file:init.org::*use-package: zenburn-theme][use-package: zenburn-theme:1]]
-(use-package zenburn-theme
-  :ensure t
-  :config
-  (load-theme 'zenburn t))
-  ;;(load-theme 'solarized-light t)
-;; use-package: zenburn-theme:1 ends here
-
 ;; [[file:init.org::*use-package: emacs（内置通用设置 + 字体 + minibuffer）][use-package: emacs（内置通用设置 + 字体 + minibuffer）:1]]
 (use-package emacs
   :custom
+  (show-trailing-whitespace t)
   (inhibit-startup-message t)          ;; Disable the startup message
   (column-number-mode t)               ;; Show colume numbers
   (indent-tabs-mode nil)
@@ -64,6 +57,23 @@
   (my/setup-fonts)
   (advice-add 'load-theme :after #'my/setup-fonts))
 ;; use-package: emacs（内置通用设置 + 字体 + minibuffer）:1 ends here
+
+;; [[file:init.org::*use-package: zenburn-theme][use-package: zenburn-theme:1]]
+(use-package zenburn-theme
+  :ensure t
+  :config
+  (load-theme 'zenburn t))
+  ;;(load-theme 'solarized-light t)
+;; use-package: zenburn-theme:1 ends here
+
+;; [[file:init.org::*use-package: multiple-cursors][use-package: multiple-cursors:1]]
+(use-package multiple-cursors
+  :ensure t
+  :bind (("C->"         . mc/mark-next-like-this)
+         ("C-<"         . mc/mark-previous-like-this)
+         ("C-c C-<"     . mc/mark-all-like-this)
+         ("C-S-c C-S-c" . mc/edit-lines)))
+;; use-package: multiple-cursors:1 ends here
 
 ;; [[file:init.org::*use-package: which-key][use-package: which-key:1]]
 (use-package which-key

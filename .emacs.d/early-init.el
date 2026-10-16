@@ -9,6 +9,7 @@
 
 (tool-bar-mode -1)                     ;; Disable the toolbar
 (menu-bar-mode -1)                     ;; Disable the menu bar
+(tab-bar-mode -1)                      ;; Disable the tab bar
 (scroll-bar-mode -1)                   ;; Disable the scroll bar
 
 (setq frame-resize-pixelwise t)

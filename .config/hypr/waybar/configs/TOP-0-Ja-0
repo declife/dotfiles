@@ -10,6 +10,8 @@
   "$HOME/.config/hypr/waybar/UserModules",
   ],
 "layer": "top",
+"start_hidden": true,
+"on-sigusr1": "toggle",
 //"mode": "dock",
 "exclusive": true,
 "passthrough": false,

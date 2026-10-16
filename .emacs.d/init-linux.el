@@ -162,6 +162,10 @@
   (desktop-buffers-not-to-save "^\\(TAGS\\|tags\\)$\\|\\*.*\\*$")
 
   :config
+  ;; don't save/restore UI elements; let early-init.el decide
+  (with-eval-after-load 'frameset
+    (dolist (param '(menu-bar-lines tool-bar-lines tab-bar-lines vertical-scroll-bars))
+      (add-to-list 'frameset-filter-alist (cons param :never))))
   ;; restart with saved buffer
   (desktop-save-mode 1)
   (dolist (mode '(dired-mode Info-mode fundamental-mode))

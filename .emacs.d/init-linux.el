@@ -17,7 +17,7 @@
 ;; [[file:init.org::*use-package: emacs（内置通用设置 + 字体 + minibuffer）][use-package: emacs（内置通用设置 + 字体 + minibuffer）:1]]
 (use-package emacs
   :custom
-  (show-trailing-whitespace t)
+  ;;(show-trailing-whitespace t)
   (inhibit-startup-message t)          ;; Disable the startup message
   (column-number-mode t)               ;; Show colume numbers
   (indent-tabs-mode nil)
@@ -173,8 +173,8 @@
 ;; use-package: desktop:1 ends here
 
 ;; [[file:init.org::*use-package: ghostel][use-package: ghostel:1]]
-;; (use-package ghostel
-;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
+(use-package ghostel
+  :ensure t)
 ;; use-package: ghostel:1 ends here
 
 ;; [[file:init.org::*use-package: org][use-package: org:1]]
@@ -430,3 +430,10 @@
 
 ;;; end of init
 ;; use-package: slime:1 ends here
+
+;; [[file:init.org::*use-package: agent-shell][use-package: agent-shell:1]]
+(use-package agent-shell
+  :custom
+  (agent-shell-openai-codex-acp-command
+   '("~/.local/npm/bin/codex-acp")))
+;; use-package: agent-shell:1 ends here

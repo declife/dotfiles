@@ -92,7 +92,7 @@
 #+begin_src emacs-lisp
   (use-package emacs
     :custom
-    (show-trailing-whitespace t)
+    ;;(show-trailing-whitespace t)
     (inhibit-startup-message t)          ;; Disable the startup message
     (column-number-mode t)               ;; Show colume numbers
     (indent-tabs-mode nil)
@@ -272,8 +272,8 @@
 ** use-package: ghostel
 
 #+begin_src emacs-lisp
-  ;; (use-package ghostel
-  ;;   :vc (:url "https://github.com/dakra/ghostel" :rev :newest))
+  (use-package ghostel
+    :ensure t)
 #+end_src
 
 ** use-package: org
@@ -557,6 +557,15 @@
 
   ;;; end of init
 #+end_src
+** use-package: agent-shell
+
+#+begin_src emacs-lisp
+  (use-package agent-shell
+    :custom
+    (agent-shell-openai-codex-acp-command
+     '("~/.local/npm/bin/codex-acp")))
+#+end_src
+
 * Local Variables                                                  :noexport:
 #          tangle       el
 # Local Variables:

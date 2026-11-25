@@ -1,1 +1,17 @@
-/home/liam/.config/hypr/waybar/style/Wallust-Bordered-Chroma-Fusion-Edge.css
+window#waybar {
+    background: #222222;
+    color: #eeeeee;
+}
+
+#workspaces button {
+    color: #aaaaaa;
+}
+
+#workspaces button.active {
+    color: #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
+
+#clock {
+    padding: 0 10px;
+}

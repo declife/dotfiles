@@ -12,8 +12,51 @@ hl.monitor({
     vrr = 0
 })
 
--- Ctrl+Alt+T 打开 Ghostty
-hl.bind("CTRL + ALT + T", function()
+-- 光标主题和大小
+hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
+hl.env("XCURSOR_SIZE", "24")
+
+-- 窗口圆角、边框、间距，以及拖动边缘调整大小
+hl.config({
+    general = {
+        border_size = 1,
+        gaps_in = 4,
+        gaps_out = 6,
+        resize_on_border = true,
+    },
+    decoration = {
+        rounding = 10,
+    },
+})
+
+-- Ctrl + 左键拖动：调整大小；Super + 左键拖动：移动窗口
+hl.bind("Ctrl + mouse:272", hl.dsp.window.resize(), { mouse = true })
+hl.bind("SUPER + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
+
+-- Super + 方向键：切换到相邻窗口
+hl.bind("SUPER + Left",  hl.dsp.focus({ direction = "left" }))
+hl.bind("SUPER + Right", hl.dsp.focus({ direction = "right" }))
+hl.bind("SUPER + Up",    hl.dsp.focus({ direction = "up" }))
+hl.bind("SUPER + Down",  hl.dsp.focus({ direction = "down" }))
+
+-- Ctrl + Alt + 左右：切换到相邻工作区
+hl.bind("CTRL + ALT + Left",  hl.dsp.focus({ workspace = "-1" }))
+hl.bind("CTRL + ALT + Right", hl.dsp.focus({ workspace = "+1" }))
+
+-- Ctrl + Alt + 数字：1–9 对应工作区 1–9，0 对应工作区 10
+for workspace = 1, 10 do
+    local key = workspace % 10
+    hl.bind("CTRL + ALT + " .. key, hl.dsp.focus({ workspace = workspace }))
+end
+
+-- Ctrl + Alt + Shift + 左右：移动当前窗口，并跟随到目标工作区
+hl.bind("CTRL + ALT + SHIFT + Left",  hl.dsp.window.move({ workspace = "-1", follow = true }))
+hl.bind("CTRL + ALT + SHIFT + Right", hl.dsp.window.move({ workspace = "+1", follow = true }))
+
+-- Super + Return 打开 Ghostty
+hl.bind("SUPER + RETURN", function()
     hl.exec_cmd("ghostty")
 end)
 

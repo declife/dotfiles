@@ -84,8 +84,8 @@ end)
 
 -- 登录 Hyprland 时启动 Waybar 和动态壁纸
 hl.on("hyprland.start", function()
-    hl.exec_cmd("fcitx5 -d")
-    local bar = config .. "/hypr/waybar/"
-    hl.exec_cmd('waybar -c "' .. bar .. 'config.jsonc" -s "' .. bar .. 'style.css"')
     hl.exec_cmd('"' .. os.getenv("HOME") .. '/.local/bin/wallpaper.sh"')
+    hl.exec_cmd("fcitx5 -d")
+    -- local bar = config .. "/hypr/waybar/" 
+    hl.exec_cmd('waybar')
 end)

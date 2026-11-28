@@ -63,9 +63,7 @@ hl.bind("CTRL + ALT + SHIFT + Left",  hl.dsp.window.move({ workspace = "-1", fol
 hl.bind("CTRL + ALT + SHIFT + Right", hl.dsp.window.move({ workspace = "+1", follow = true }))
 
 -- Super + Return 打开 Ghostty
-hl.bind("SUPER + RETURN", function()
-    hl.exec_cmd("ghostty")
-end)
+hl.bind("SUPER + RETURN", hl.dsp.exec_cmd("ghostty"))
 
 -- 单独松开左或右 Super 时搜索应用
 local function toggle_app_search()
@@ -75,19 +73,16 @@ end
 hl.bind("SUPER + Super_L", toggle_app_search, { release = true })
 hl.bind("SUPER + Super_R", toggle_app_search, { release = true })
 
-hl.bind("SUPER + L", function()
-    hl.exec_cmd("hyprlock")
-end)
+-- SUPER + L 锁屏
+hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"))
 
 -- Ctrl+Esc 打开电源菜单
-hl.bind("CTRL + Escape", function()
-    hl.exec_cmd('sh "' .. config .. '/hypr/script/power-menu.sh"')
-end)
+hl.bind("CTRL + Escape",
+    hl.dsp.exec_cmd('sh "' .. config .. '/hypr/script/power-menu.sh"'))
 
 -- 显示或隐藏 Waybar
-hl.bind("CTRL + SUPER + ALT + B", function()
-    hl.exec_cmd("pkill -USR1 -x waybar")
-end)
+hl.bind("CTRL + SUPER + ALT + B",
+        hl.dsp.exec_cmd("pkill -USR1 -x waybar"))
 
 -- 登录 Hyprland 时启动 Waybar 和动态壁纸
 hl.on("hyprland.start", function()

@@ -31,8 +31,7 @@ hl.config({
     },
 })
 
--- Ctrl + 左键拖动：调整大小；Super + 左键拖动：移动窗口
-hl.bind("Ctrl + mouse:272", hl.dsp.window.resize(), { mouse = true })
+-- Super + 左键拖动：移动窗口
 hl.bind("SUPER + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
 
 -- Super + 方向键：切换到相邻窗口
@@ -41,9 +40,17 @@ hl.bind("SUPER + Right", hl.dsp.focus({ direction = "right" }))
 hl.bind("SUPER + Up",    hl.dsp.focus({ direction = "up" }))
 hl.bind("SUPER + Down",  hl.dsp.focus({ direction = "down" }))
 
--- Ctrl + Alt + 左右：切换到相邻工作区
-hl.bind("CTRL + ALT + Left",  hl.dsp.focus({ workspace = "-1" }))
-hl.bind("CTRL + ALT + Right", hl.dsp.focus({ workspace = "+1" }))
+-- Ctrl + Alt + 左右：切换到相邻工作区,右边最多只存在一个空白工作区
+hl.bind("CTRL + ALT + right", function()
+    local ws = hl.get_active_workspace()
+
+    if not ws then return end
+    if #hl.get_workspace_windows(ws) ~= 0 then
+        hl.dispatch(hl.dsp.focus({ workspace = "r+1" }))
+    end
+end)
+
+hl.bind("CTRL + ALT + left", hl.dsp.focus({ workspace = "r-1" }))
 
 -- Ctrl + Alt + 数字：1–9 对应工作区 1–9，0 对应工作区 10
 for workspace = 1, 10 do

@@ -92,7 +92,7 @@
 #+begin_src emacs-lisp
   (use-package emacs
     :custom
-    ;;(show-trailing-whitespace t)
+    (show-trailing-whitespace t)
     (inhibit-startup-message t)          ;; Disable the startup message
     (column-number-mode t)               ;; Show colume numbers
     (indent-tabs-mode nil)

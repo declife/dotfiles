@@ -1,0 +1,47 @@
+* {
+    font-family: "Maple Mono NF CN", sans-serif;
+    font-size: 13px;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(245, 245, 245, 0.9);
+    color: #333333;
+}
+
+#workspaces {
+    padding: 4px;
+}
+
+#workspaces button {
+    padding: 0 10px;
+    margin: 0 2px;
+    border-radius: 6px;
+    background: transparent;
+    color: #777777;
+}
+
+#workspaces button.active {
+    background: #333333;
+    color: #ffffff;
+}
+
+#workspaces button:hover {
+    background: #dddddd;
+    color: #333333;
+}
+
+#clock,
+#bluetooth {
+    padding: 0 10px;
+}
+
+#bluetooth.connected {
+    color: #3478f6;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+    color: #999999;
+}

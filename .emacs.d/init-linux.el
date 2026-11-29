@@ -17,7 +17,7 @@
 ;; [[file:init.org::*use-package: emacs（内置通用设置 + 字体 + minibuffer）][use-package: emacs（内置通用设置 + 字体 + minibuffer）:1]]
 (use-package emacs
   :custom
-  ;;(show-trailing-whitespace t)
+  (show-trailing-whitespace t)
   (inhibit-startup-message t)          ;; Disable the startup message
   (column-number-mode t)               ;; Show colume numbers
   (indent-tabs-mode nil)

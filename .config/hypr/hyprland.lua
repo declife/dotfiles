@@ -84,6 +84,19 @@ hl.bind("CTRL + Escape",
 hl.bind("CTRL + SUPER + ALT + B",
         hl.dsp.exec_cmd("pkill -USR1 -x waybar"))
 
+-- Screenshot
+hl.bind("Print", hl.dsp.exec_cmd(
+    [[region=$(slurp) && grim -g "$region" - | swappy -f -]]
+))
+
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(
+    "grim - | swappy -f -"
+))
+
+hl.bind("CTRL + Print", hl.dsp.exec_cmd(
+    [[region=$(slurp) && grim -g "$region" - | wl-copy]]
+))
+
 -- 登录 Hyprland 时启动 Waybar 和动态壁纸
 hl.on("hyprland.start", function()
     hl.exec_cmd('"' .. os.getenv("HOME") .. '/.local/bin/wallpaper.sh"')

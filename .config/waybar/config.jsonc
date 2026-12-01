@@ -1,39 +1,34 @@
 {
-    "layer": "top",
-    "position": "top",
-    "height": 34,
-    "spacing": 8,
-    "start_hidden": true,
+  "output": "DP-1",
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "margin-top": 8,
+  "include": ["~/.config/waybar/outer-gaps.json"],
+  "fixed-center": true,
+  "start_hidden": true,
+  "on-sigusr1": "toggle",
+  "modules-left": ["hyprland/window"],
+  "modules-center": ["hyprland/workspaces"],
+  "modules-right": [],
 
-    "modules-left": [],
-    "modules-center": [
-        "hyprland/workspaces"
-    ],
-    "modules-right": [
-        "bluetooth",
-        "clock"
-    ],
+  "hyprland/window": {
+    "format": "{class}",
+    "icon": true,
+    "icon-size": 17,
+    "max-length": 32,
+    "tooltip": false
+  },
 
-    "hyprland/workspaces": {
-        "format": "{id}",
-        "on-click": "activate",
-        "sort-by-number": true
-    },
-
-    "clock": {
-        "format": "{:%m/%d %a %H:%M}",
-        "format-alt": "{:%Y-%m-%d %H:%M:%S}",
-        "tooltip-format": "{calendar}",
-        "interval": 1
-    },
-
-    "bluetooth": {
-        "format": "󰂯",
-        "format-disabled": "󰂲",
-        "format-connected": "󰂱",
-        "tooltip-format": "{status}",
-        "tooltip-format-connected": "{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias}",
-        "on-click": "blueman-manager"
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "all-outputs": false,
+    "sort-by-number": true,
+    "format": "{icon}",
+    "format-icons": {
+      "active": "󰮯",
+      "default": "",
+      "empty": ""
     }
+  }
 }

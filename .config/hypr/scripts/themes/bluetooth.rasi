@@ -1,0 +1,140 @@
+window {
+    children: [ mainbox ];
+}
+
+mainbox {
+    orientation: vertical;
+    children: [ header, listview, separator-bottom, actions ];
+    spacing: 8px;
+}
+
+inputbar {
+    enabled: false;
+}
+
+entry {
+    enabled: false;
+}
+
+/* Header */
+
+header {
+    orientation: horizontal;
+    children: [ textbox-icon, textbox-title, message, button-status ];
+    expand: false;
+    spacing: 8px;
+    padding: 8px 10px;
+    border: 0px 0px 1px 0px;
+    border-color: #606060;
+    border-radius: 0px;
+    background-color: transparent;
+}
+
+textbox-icon {
+    content: "";
+    text-color: #328BFF;
+    expand: false;
+    vertical-align: 0.5;
+    padding: 0px;
+    margin: 0px;
+    background-color: transparent;
+}
+
+textbox-title {
+    content: "Bluetooth";
+    expand: false;
+    vertical-align: 0.5;
+    padding: 0px;
+    margin: 0px;
+    background-color: transparent;
+}
+
+/* Bluetooth status */
+
+message {
+    expand: true;
+    border: 0px;
+    border-radius: 0px;
+    padding: 0px;
+    margin: 0px;
+    background-color: transparent;
+}
+
+textbox {
+    horizontal-align: 1.0;
+    vertical-align: 0.5;
+    border: 0px;
+    padding: 0px;
+    margin: 0px;
+    background-color: transparent;
+}
+
+button-status {
+    content: "⏻";
+    font: "Maple Mono NF CN 12";
+    action: "kb-custom-2";
+    expand: false;
+    vertical-align: 0.5;
+    padding: 0px 8px;
+    border: 0px;
+    background-color: transparent;
+}
+
+/* Device list */
+
+listview {
+    expand: true;
+    fixed-height: false;
+    dynamic: true;
+    scrollbar: false;
+    columns: 1;
+    lines: 6;
+    cycle: false;
+}
+
+element {
+    children: [ element-icon, element-text ];
+    spacing: 8px;
+}
+
+element-icon {
+    enabled: true;
+    size: 18px;
+    expand: false;
+    background-color: transparent;
+}
+
+element-text {
+    expand: true;
+    vertical-align: 0.5;
+    background-color: transparent;
+}
+
+/* Separator */
+
+separator-bottom {
+    expand: false;
+    border: 1px 0px 0px 0px;
+    border-color: #606060;
+    border-radius: 0px;
+    margin: 0px 4px;
+    background-color: transparent;
+}
+
+/* Actions */
+
+actions {
+    orientation: vertical;
+    children: [ button-scan ];
+    expand: false;
+    background-color: transparent;
+}
+
+button-scan {
+    content: "   Scan for devices";
+    action: "kb-custom-1";
+    padding: 8px 16px;
+    horizontal-align: 0.0;
+    border: 0px;
+    background-color: transparent;
+}

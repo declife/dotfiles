@@ -1,0 +1,47 @@
+/* rofi-cal.scm 用の設定とテーマ
+ * rofi-cal.scm のフォルダから見て ../themes/ に置いてください。
+ * 背景色・フォント・選択色などは、普段使っている rofi のテーマがそのまま使われます。
+ * ここに書いたものだけが上書きされます。
+ */
+
+configuration {
+    eh: 2;                     /* 1マス2行（日付と祝日名） */
+}
+
+/* ---------- 文字の色 ----------
+ * 祝祭日・土日・曜日見出しの文字色。
+ * rofi-cal.scm がこの値を読み取って使います（rofi 自身は使いません）。
+ */
+* {
+    cal-jp:  #e06c75;          /* 日本の祝日・日曜 */
+    cal-cn:  #e5a000;          /* 中国の祭日 */
+    cal-sat: #61afef;          /* 土曜 */
+    cal-dim: #888888;          /* 「今月の祝祭日はありません」 */
+    cal-lunar: #999999;        /* 旧暦の日付 */
+}
+
+/* ---------- 形 ---------- */
+window {
+    width: 720px;
+}
+
+listview {
+    columns:       7;
+    lines:         7;          /* 曜日見出し1行 + 6週 */
+    flow:          horizontal; /* 左から右へ並べる */
+    fixed-columns: true;
+    fixed-height:  true;
+    scrollbar:     false;
+}
+
+element-text {
+    horizontal-align: 0.5;     /* 中央寄せ */
+}
+
+entry {
+    placeholder: "Alt+←/→ 月  Alt+↑/↓ 年  Alt+t 今月  Alt+g 移動";
+}
+
+/* inputbar { */
+/*     children: [ prompt, textbox-prompt-colon, entry ]; */
+/* } */

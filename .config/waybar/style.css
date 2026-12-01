@@ -1,47 +1,37 @@
 * {
-    font-family: "Maple Mono NF CN", sans-serif;
-    font-size: 13px;
-    border: none;
-    min-height: 0;
+  font-family: "Maple Mono NF CN", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
 }
 
 window#waybar {
-    background: rgba(245, 245, 245, 0.9);
-    color: #333333;
+  background-color: rgba(35, 33, 40, 0.85);
+  color: #eee8df;
+  border-radius: 15px;
 }
 
-#workspaces {
-    padding: 4px;
+#window {
+  margin: 0 14px;
 }
 
 #workspaces button {
-    padding: 0 10px;
-    margin: 0 2px;
-    border-radius: 6px;
-    background: transparent;
-    color: #777777;
+  all: initial;
+  font-family: "Maple Mono NF CN", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  min-width: 19px;
+  padding: 0 2px;
+  color: #ddd7cb;
+}
+
+#workspaces button.empty {
+  opacity: 0.38;
 }
 
 #workspaces button.active {
-    background: #333333;
-    color: #ffffff;
+  font-size: 15px;
+  color: #f2c879;
+  opacity: 1;
 }
 
 #workspaces button:hover {
-    background: #dddddd;
-    color: #333333;
-}
-
-#clock,
-#bluetooth {
-    padding: 0 10px;
-}
-
-#bluetooth.connected {
-    color: #3478f6;
-}
-
-#bluetooth.disabled,
-#bluetooth.off {
-    color: #999999;
+  color: #ffffff;
 }

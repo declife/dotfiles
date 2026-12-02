@@ -1,26 +1,16 @@
-* {
-    background-color: transparent;
-}
-
 window {
-    location: center;
-    anchor: center;
-    width: 420px;
-    border-radius: 24px;
-    background-color: #302A38;
+     width: 420px;
 }
 
 mainbox {
     orientation: vertical;
     children: [ textbox-date, textbox-time ];
     padding: 22px 32px;
-    spacing: 6px;
 }
 
 textbox-date {
     content: env(ROFICLOCKDATE, "");
     font: "Noto Sans CJK SC Bold 16";
-    text-color: #E8B56F;
     horizontal-align: 0.5;
     expand: false;
 }
@@ -28,7 +18,10 @@ textbox-date {
 textbox-time {
     content: env(ROFICLOCKTIME, "");
     font: "Noto Sans 64";
-    text-color: #FFF0CC;
     horizontal-align: 0.5;
-    expand: false;
+    expand: true;
 }
+
+/* mainbox      { background-color: #38485c55; } */
+/* textbox-date { background-color: #546b4955; } */
+/* textbox-time { background-color: #73554a55; } */

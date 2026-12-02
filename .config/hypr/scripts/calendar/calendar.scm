@@ -1,7 +1,7 @@
 #!/usr/bin/env -S guile --no-auto-compile -s
 !#
 ;;; rofi で月カレンダーを表示する（日本の祝日・中国の祭日をマーク）
-;;; 使い方: guile rofi-cal.scm [年 月]
+;;; 使い方: guile calendar.scm [年 月]
 ;;;   Alt+← / Alt+→ : 前月 / 翌月（月を選ぶ画面では前年 / 翌年）
 ;;;   Alt+↑ / Alt+↓ : 前年 / 翌年
 ;;;   Alt+t         : 今月に戻る
@@ -18,19 +18,19 @@
 ;;;   - 環境変数 ROFI_RETV がない → 自分で rofi を起動する（ランチャー）
 ;;;   - ROFI_RETV がある        → rofi から呼ばれた。1か月分の行を出力する
 ;;;   表示中の画面と年月は ROFI_DATA（"cal 2026 12" など）で rofi に覚えてもらう
-;;; holidays.scm と同じフォルダに置き、rofi-cal.rasi（見た目の設定）は ../themes/ に置いてください。
+;;; holidays.scm と同じフォルダに置き、calendar.rasi（見た目の設定）は ../themes/ に置いてください。
 ;;; 各日に旧暦（農暦）の日付も表示します。旧暦の月初めは月の名前（正月、闰六月など）を表示します。
 
 (use-modules (srfi srfi-1) (ice-9 format) (ice-9 textual-ports) (ice-9 regex))
 
 (define here (dirname (current-filename)))
 (load (string-append here "/holidays.scm"))
-(define rasi-file (string-append here "/../themes/rofi-cal.rasi"))
+(define rasi-file (string-append here "/../themes/calendar.rasi"))
 
 ;; Enter で日付を選んだときに実行するコマンド（標準入力に「2026-02-17 春节」などを渡す）
 (define select-command "wl-copy")
 
-;;; ---------- 色（rofi-cal.rasi の cal-jp などから読む） ----------
+;;; ---------- 色（calendar.rasi の cal-jp などから読む） ----------
 (define rasi-text
   (if (file-exists? rasi-file)
       (call-with-input-file rasi-file
@@ -151,7 +151,7 @@
          (+ start n -1))))
 
 ;;; ---------- rofi とのやりとり ----------
-;; 普段のテーマの上に rofi-cal.rasi を重ねる
+;; 普段のテーマの上に calendar.rasi を重ねる
 (define theme (format #f "@import \"~a\"" rasi-file))
 
 ;; rofi に渡す出力。最初の呼び出しだけ区切り文字を "|" にする設定を出す

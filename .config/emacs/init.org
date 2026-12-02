@@ -13,7 +13,7 @@
 
 * Early Init                                                     :early:
 :PROPERTIES:
-:header-args:emacs-lisp+: :tangle ~/.emacs.d/early-init.el
+:header-args:emacs-lisp+: :tangle (expand-file-name "early-init.el" user-emacs-directory)
 :END:
 
 #+begin_src emacs-lisp :comments no
@@ -38,7 +38,7 @@
 
 * Init                                                           :init:
 :PROPERTIES:
-:header-args:emacs-lisp+: :tangle ~/.emacs.d/init.el
+:header-args:emacs-lisp+: :tangle (expand-file-name "init.el" user-emacs-directory)
 :END:
 
 #+begin_src emacs-lisp :comments no
@@ -62,7 +62,7 @@
 
 * Linux                                                          :linux:
 :PROPERTIES:
-:header-args:emacs-lisp+: :tangle ~/.emacs.d/init-linux.el
+:header-args:emacs-lisp+: :tangle (expand-file-name "init-linux.el" user-emacs-directory)
 :END:
 
 ** lexical-binding
@@ -150,7 +150,7 @@
     :ensure t
     :bind (("C->"         . mc/mark-next-like-this)
            ("C-<"         . mc/mark-previous-like-this)
-           ("C-c C-<"     . mc/mark-all-like-this)
+           ("C-x C-a"     . mc/mark-all-like-this)
            ("C-S-c C-S-c" . mc/edit-lines)))
 #+end_src
 
@@ -206,7 +206,7 @@
     :custom
     ;; Set up a file backup directory
     (backup-directory-alist
-    `(("." . ,(expand-file-name "backups/" user-emacs-directory)))
+     `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
     (backup-by-copying t)    ;; Avoid symlinks
     (version-control t)      ;; Use version numbers on backups
     (delete-old-versions t)  ;; Delete excess backups
@@ -356,8 +356,8 @@
   ;(global-auto-revert-mode 1)
   (use-package magit
     ;; :bind
-    ;; (("C-c d" . my/magit-enable-dotfiles)
-    ;;  ("C-c q" . my/magit-disable-dotfiles))
+    ;; (("C-c d" . my/magit-dotfiles-enable)
+    ;;  ("C-c q" . my/magit-dotfiles-disable))
 
     :config
     ;; (setq magit-ediff-dwim-show-on-hunks nil)
@@ -370,7 +370,7 @@
     (defvar my/magit-dotfiles-work-tree
       (concat "--work-tree=" (expand-file-name "~")))
 
-    (defun magit-dotfiles ()
+    (defun magit-dotfiles-enable ()
       (interactive)
       (add-to-list 'magit-git-global-arguments
                    my/magit-dotfiles-git-dir
@@ -380,7 +380,7 @@
                    t)
       (magit-status))
 
-    (defun magit-disable-dotfiles ()
+    (defun magit-dotfiles-disable ()
       (interactive)
       (setq magit-git-global-arguments
             (delete my/magit-dotfiles-git-dir

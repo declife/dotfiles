@@ -71,7 +71,7 @@
   :ensure t
   :bind (("C->"         . mc/mark-next-like-this)
          ("C-<"         . mc/mark-previous-like-this)
-         ("C-c C-<"     . mc/mark-all-like-this)
+         ("C-x C-a"     . mc/mark-all-like-this)
          ("C-S-c C-S-c" . mc/edit-lines)))
 ;; use-package: multiple-cursors:1 ends here
 
@@ -114,7 +114,8 @@
 (use-package files
   :custom
   ;; Set up a file backup directory
-  (backup-directory-alist '(("." . "~/.emacs.d/backups/")))
+  (backup-directory-alist
+   `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
   (backup-by-copying t)    ;; Avoid symlinks
   (version-control t)      ;; Use version numbers on backups
   (delete-old-versions t)  ;; Delete excess backups
@@ -123,8 +124,8 @@
 
   :init
   ;; Set up a file autosave directory
-  (defvar my-auto-save-folder (concat "~/.emacs.d/auto-save/")); folder for auto-saves
-  (setq auto-save-list-file-prefix "~/.emacs.d/auto-save/.saves-"); set prefix for auto-saves
+  (defvar my-auto-save-folder (expand-file-name "auto-save/" user-emacs-directory)); folder for auto-saves
+  (setq auto-save-list-file-prefix (expand-file-name ".saves-" my-auto-save-folder)); set prefix for auto-saves
   (setq auto-save-file-name-transforms `((".*" ,my-auto-save-folder t))); location for all auto-save files
   (setq tramp-auto-save-directory my-auto-save-folder)); auto-save tramp files in local directory
 ;; use-package: files（备份与自动保存）:1 ends here
@@ -245,8 +246,8 @@
 ;(global-auto-revert-mode 1)
 (use-package magit
   ;; :bind
-  ;; (("C-c d" . my/magit-enable-dotfiles)
-  ;;  ("C-c q" . my/magit-disable-dotfiles))
+  ;; (("C-c d" . my/magit-dotfiles-enable)
+  ;;  ("C-c q" . my/magit-dotfiles-disable))
 
   :config
   ;; (setq magit-ediff-dwim-show-on-hunks nil)
@@ -259,7 +260,7 @@
   (defvar my/magit-dotfiles-work-tree
     (concat "--work-tree=" (expand-file-name "~")))
 
-  (defun magit-dotfiles ()
+  (defun magit-dotfiles-enable ()
     (interactive)
     (add-to-list 'magit-git-global-arguments
                  my/magit-dotfiles-git-dir
@@ -269,7 +270,7 @@
                  t)
     (magit-status))
 
-  (defun magit-disable-dotfiles ()
+  (defun magit-dotfiles-disable ()
     (interactive)
     (setq magit-git-global-arguments
           (delete my/magit-dotfiles-git-dir

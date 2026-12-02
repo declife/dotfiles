@@ -17,7 +17,9 @@ case "$weekday" in
     7) weekday=日 ;;
 esac
 
-export ROFICLOCKDATE="\"${month#0}月${day#0}日周${weekday}\""
+lunar=$(guile calendar/lunar.scm)
+
+export ROFICLOCKDATE="\"${month#0}月${day#0}日周${weekday}・${lunar}\""
 export ROFICLOCKTIME="\"${clock}\""
 
 # -theme-str "@import \"$theme_file\"" \

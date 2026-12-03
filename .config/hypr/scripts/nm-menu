@@ -695,6 +695,11 @@ class Action:  # pylint: disable=too-few-public-methods
     def __str__(self):
         return self.name
 
+    @property
+    def is_separator(self):
+        """The line between two groups of actions, it does nothing"""
+        return self.func is None
+
     def __call__(self):
         if self.args is None:
             self.func()
@@ -1103,6 +1108,7 @@ def combine_actions(
                  others: list of Actions
     """
     compact = CONF.getboolean("dmenu", "compact", fallback=False)
+    # Separator between groups, drawn by get_selection
     empty_action = [Action("", None)] if not compact else []
     all_actions = []
     all_actions += eths + empty_action if eths else []
@@ -1135,6 +1141,18 @@ def get_wofi_highlight_markup(action):
     return f"<span {style}>" + GLib.markup_escape_text(str(action)) + "</span>"
 
 
+def separator_line(width):
+    """Text of the line drawn between two groups of actions
+
+    `separator` in [dmenu] is repeated to the width of the longest menu line.
+    Unset or empty keeps the plain empty line.
+    """
+    sep = CONF.get("dmenu", "separator", fallback="")
+    if not sep or width <= 0:
+        return ""
+    return (sep * width)[:width]
+
+
 def get_selection(all_actions):
     """Spawn dmenu for selection and execute the associated action."""
     command = shlex.split(CONF.get("dmenu", "dmenu_command", fallback="dmenu"))
@@ -1143,18 +1161,41 @@ def get_selection(all_actions):
     highlight = CONF.getboolean("dmenu", "highlight", fallback=False)
     inp = []
 
+    # Separator as wide as the longest line, prefix included where there is one
+    prefix_len = (
+        0
+        if highlight is True and cmd_base in ("rofi", "wofi")
+        else len(active_chars) + 1
+    )
+    width = max(
+        (prefix_len + len(str(a)) for a in all_actions if not a.is_separator),
+        default=0,
+    )
+    sep_text = separator_line(width)
+    # Rofi can flag a row as not selectable, so the cursor skips the separator
+    sep_row = (
+        sep_text + "\0nonselectable\x1ftrue" if cmd_base == "rofi" else sep_text
+    )
+
     if highlight is True and cmd_base == "rofi":
-        inp = [str(action) for action in all_actions]
+        inp = [
+            sep_row if action.is_separator else str(action)
+            for action in all_actions
+        ]
     elif highlight is True and cmd_base == "wofi":
         inp = [
-            get_wofi_highlight_markup(action)
+            sep_row
+            if action.is_separator
+            else get_wofi_highlight_markup(action)
             if action.is_active
             else str(action)
             for action in all_actions
         ]
     else:
         inp = [
-            (active_chars if action.is_active else " " * len(active_chars))
+            sep_row
+            if action.is_separator
+            else (active_chars if action.is_active else " " * len(active_chars))
             + " "
             + str(action)
             for action in all_actions
@@ -1168,6 +1209,10 @@ def get_selection(all_actions):
     sel = run_dmenu(command, "\n".join(inp)).stdout
 
     if not sel.rstrip():
+        sys.exit()
+    # Launchers that cannot skip the separator let it be chosen: do nothing,
+    # as choosing the empty line always did
+    if sep_text and sel.strip() == sep_text:
         sys.exit()
 
     if highlight is True and cmd_base == "rofi":
@@ -1674,4 +1719,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

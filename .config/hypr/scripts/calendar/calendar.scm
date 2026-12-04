@@ -2,23 +2,34 @@
 !#
 ;;; rofi で月カレンダーを表示する（日本の祝日・中国の祭日をマーク）
 ;;; 使い方: guile calendar.scm [年 月]
-;;;   Alt+← / Alt+→ : 前月 / 翌月（月を選ぶ画面では前年 / 翌年）
-;;;   Alt+↑ / Alt+↓ : 前年 / 翌年
-;;;   Alt+t         : 今月に戻る
-;;;   Alt+g         : 月を選ぶ画面 ⇔ カレンダーを切り替え
-;;;   17 などと入力して Ctrl+Enter : その日を選ぶ
-;;;     （Enter だと、絞り込んだ一覧でカーソルがある日が選ばれる。
-;;;       rofi はカーソル位置を指定すると、絞り込み後もその位置を保つため）
-;;;   2027-3 などと入力して Enter でも移動できる
-;;;     （書き方: 2027-3 / 2027/03 / 2027年3月 / 202703 / 2027 / 3）
-;;;   Enter         : 選んだ日付（と祝日名）を select-command に渡して終了
 ;;;
-;;; rofi の script モードで動く。rofi は開いたままで、操作のたびに
+;;; 画面は2つあり、それぞれ別の rofi で開く。
+;;;   カレンダー（calendar.rasi）: 文字の入力はしない。下には操作のヒントだけを出す
+;;;     ← ↑ → ↓      : 日付の移動（rofi の標準の操作）
+;;;     Alt+← / Alt+→ : 前月 / 翌月
+;;;     Alt+↑ / Alt+↓ : 前年 / 翌年
+;;;     Alt+t         : 今月に戻る
+;;;     Alt+g         : 月を選ぶ画面を開く（カレンダーは閉じる）
+;;;     Enter         : 選んだ日付（と祝日名）を select-command に渡して終了
+;;;   月を選ぶ画面（calendar-pick.rasi）: 12か月を1列に並べる。下に入力欄がある
+;;;     ↑ ↓           : 月の移動（rofi の標準の操作）
+;;;     Alt+← / Alt+→ : 前月 / 翌月（年をまたぐと年も変わる）
+;;;     Alt+↑ / Alt+↓ : 前年 / 翌年
+;;;     Alt+t         : 今月のカレンダーを開く
+;;;     Alt+g         : 元のカレンダーに戻る
+;;;     Enter         : 選んだ月のカレンダーを開く
+;;;     2027-3 などと入力して Enter でも、その月のカレンダーを開く
+;;;       （書き方: 2027-3 / 2027/03 / 2027年3月 / 202703 / 2027 / 3）
+;;;
+;;; どちらも rofi の script モードで動く。rofi は開いたままで、操作のたびに
 ;;; rofi がこのスクリプトを呼び直し、出力された内容で表示を入れ替える。
 ;;;   - 環境変数 ROFI_RETV がない → 自分で rofi を起動する（ランチャー）
-;;;   - ROFI_RETV がある        → rofi から呼ばれた。1か月分の行を出力する
-;;;   表示中の画面と年月は ROFI_DATA（"cal 2026 12" など）で rofi に覚えてもらう
-;;; holidays.scm と同じフォルダに置き、calendar.rasi（見た目の設定）は ../themes/ に置いてください。
+;;;   - ROFI_RETV がある        → rofi から呼ばれた。画面の中身を出力する
+;;;   どちらの画面かは環境変数 CAL_SCREEN（"cal" / "pick"）、
+;;;   表示中の年月は ROFI_DATA で rofi に覚えてもらう。
+;;;   画面を切り替えるときは、もう一方の rofi を裏で起動し、今の rofi を閉じる。
+;;; holidays.scm と同じフォルダに置き、calendar.rasi と calendar-pick.rasi（見た目の設定）は
+;;; ../themes/ に置いてください。
 ;;; 各日に旧暦（農暦）の日付も表示します。旧暦の月初めは月の名前（正月、闰六月など）を表示します。
 
 (use-modules (srfi srfi-1) (ice-9 format) (ice-9 textual-ports) (ice-9 regex))
@@ -26,6 +37,7 @@
 (define here (dirname (current-filename)))
 (load (string-append here "/holidays.scm"))
 (define rasi-file (string-append here "/../themes/calendar.rasi"))
+(define pick-rasi-file (string-append here "/../themes/calendar-pick.rasi"))
 
 ;; Enter で日付を選んだときに実行するコマンド（標準入力に「2026-02-17 春节」などを渡す）
 (define select-command "wl-copy")
@@ -94,6 +106,13 @@
     (string-append num " <small>" lunar "</small>"
                    "\n<small>" (if (string-null? label) " " label) "</small>")))
 
+;; 1桁の日の前に数字1文字分の空白（U+2007 FIGURE SPACE）を入れて、2桁の日と桁をそろえる
+;; （普通の空白は数字より幅が狭いフォントが多く、ずれるため）
+(define (pad-day d)
+  (if (< d 10)
+      (string-append (string (integer->char #x2007)) (number->string d))
+      (number->string d)))
+
 (define (mesg y m evs)
   (let* ((start (days-from-civil y m 1))
          (end   (apply days-from-civil (append (next-month y m) '(1))))
@@ -101,8 +120,8 @@
                            (sort evs (lambda (a b) (< (car a) (car b))))))
          (lines (map (lambda (e)
                        (span (if (eq? (second e) 'jp) color-jp color-cn)
-                             (format #f "● ~2d日(~a) ~a ~a"
-                                     (third (civil-from-days (car e)))
+                             (format #f "● ~a日(~a) ~a ~a"
+                                     (pad-day (third (civil-from-days (car e))))
                                      (list-ref weekday-names (weekday (car e)))
                                      (if (eq? (second e) 'jp) "🇯🇵" "🇨🇳")
                                      (third e))))
@@ -143,17 +162,7 @@
          (<= 1 (second ym) 12)
          ym)))
 
-;; "17" のように日の数字だけ入力されたら、その日を返す
-;; （Ctrl+Enter か、どの行にも一致しない入力のときは、入力した文字そのものが戻ってくる）
-(define (typed-day str start end)
-  (let ((n (and (<= 1 (string-length str) 2) (string->number str))))
-    (and n (exact-integer? n) (>= n 1) (<= (+ start n -1) end)
-         (+ start n -1))))
-
 ;;; ---------- rofi とのやりとり ----------
-;; 普段のテーマの上に calendar.rasi を重ねる
-(define theme (format #f "@import \"~a\"" rasi-file))
-
 ;; rofi に渡す出力。最初の呼び出しだけ区切り文字を "|" にする設定を出す
 ;; （日付のマスが2行で "\n" を含むため）
 (define (output opts rows)
@@ -164,60 +173,67 @@
                     rows)
             "|")))
 
-(define (common-opts mode y m prompt mesg-text)
+(define (common-opts prompt mesg-text data)
   (list (cons "prompt" prompt)
         (cons "message" mesg-text)
         (cons "markup-rows" "true")
         (cons "use-hot-keys" "true")        ; Alt+← などを有効にする
-        (cons "data" (format #f "~a ~d ~d" mode y m))))
+        ;; new-selection（カーソル位置の指定）を有効にする。rofi 2.x では、これがないと
+        ;; 画面を入れ替えるたびにカーソルが先頭の行に戻る。
+        ;; rofi 2.x はこの値を「次の操作」のときに使うので、毎回出しておく
+        (cons "keep-selection" "true")
+        (cons "data" data)))
 
 ;;; ---------- カレンダー画面 ----------
-;; カーソルを置く行（今月なら今日、ほかの月なら1日）。7 は曜日の見出しの分
+;; カーソルを置く行（今月なら今日、ほかの月なら1日）
+;; 1行目の日曜から数えた位置（曜日の見出しは calendar.rasi 側にあり、行には含まない）
 (define (cal-sel y m)
   (let* ((start (days-from-civil y m 1))
          (end   (- (apply days-from-civil (append (next-month y m) '(1))) 1))
          (t     (today)))
-    (+ 7 (weekday start) (- (if (and (>= t start) (<= t end)) t start) start))))
+    (+ (weekday start) (- (if (and (>= t start) (<= t end)) t start) start))))
 
 (define (show-cal y m)
   (let* ((evs   (events-for-year y))
          (start (days-from-civil y m 1))
          (grid-start (- start (weekday start)))   ; 日曜始まり
          (end   (- (apply days-from-civil (append (next-month y m) '(1))) 1))
-         (header (map (lambda (n i)
-                        (row (cond ((= i 0) (span color-jp n #t))
-                                   ((= i 6) (span color-sat n #t))
-                                   (else (string-append "<b>" n "</b>")))
-                             #f))
-                      weekday-names (iota 7)))
+         ;; 1日の前は曜日をそろえるための空のマス（選べない）。
+         ;; 月末の後ろも、最後の週の土曜日まで空のマスで埋める（それより後の週は作らない）
+         (cells (* 7 (quotient (+ (- end grid-start) 1 6) 7)))
          (body (map (lambda (z)
-                      (if (and (>= z start) (<= z end))
-                          (row (day-cell z evs) #t (format #f "day ~d" z))
-                          (row " \n " #f)))
-                    (iota 42 grid-start)))
+                      (if (or (< z start) (> z end))
+                          (row " \n " #f)
+                          (row (day-cell z evs) #t (format #f "day ~d" z))))
+                    (iota cells grid-start)))
          (t (today))
          (in-month? (and (>= t start) (<= t end)))
          (sel (cal-sel y m)))
-    (output (append (common-opts "cal" y m (format #f "~d年 ~d月" y m) (mesg y m evs))
+    (output (append (common-opts (format #f "~d年 ~d月" y m) (mesg y m evs) (format #f "~d ~d" y m))
                     (list (cons "new-selection" (number->string sel)))
                     (if in-month?
                         (list (cons "active" (number->string sel)))   ; 今日を強調
                         '()))
-            (append header body))))
+            body)))
 
-;;; ---------- 月を選ぶ画面（Alt+g） ----------
-(define (show-pick y m)
-  (output (append (common-opts "pick" y m (format #f "~d年" y)
+;;; ---------- 月を選ぶ画面 ----------
+;; y 年の 12 か月を1列に並べる。cy cm は Alt+g で戻るカレンダーの年月
+(define (show-pick y m cy cm)
+  (output (append (common-opts (format #f "~d年" y)
                                (string-append
-                                (span color-dim "月を選ぶか、年月を入力して Enter")
+                                (span color-dim "年月を入力して Enter でも開ける")
                                 "\n"
-                                (span color-dim "例: 2027-3 / 2027/03 / 2027年3月 / 202703 / 2027 / 3")
-                                "\n" (span color-dim "Alt+←→ 年  Alt+g カレンダーに戻る")
-                                "\n "))   ; 最後の行が欠けないように
-                  (list (cons "new-selection" (number->string (- m 1)))
-                        (cons "active" (number->string (- m 1)))))
+                                (span color-dim "例: 2027-3 / 2027年3月 / 202703")
+                                "\n ")   ; 最後の行が欠けないように
+                               (format #f "~d ~d ~d ~d" y m cy cm))
+                  (list (cons "new-selection" (number->string (- m 1))))   ; カーソルを m 月に
+                  ;; 強調（active）は、カレンダーの「今日」と同じく「今月」に付ける
+                  (let ((c (civil-from-days (today))))
+                    (if (= y (first c))
+                        (list (cons "active" (number->string (- (second c) 1))))
+                        '())))
           (map (lambda (i)
-                 (row (format #f "<b>~d月</b>\n " i) #t (format #f "month ~d ~d" y i)))
+                 (row (format #f "<b>~d月</b>" i) #t (format #f "month ~d ~d" y i)))
                (iota 12 1))))
 
 ;;; ---------- 日付を選んだとき ----------
@@ -228,62 +244,101 @@
     ;; 出力を /dev/null に向ける（wl-copy は裏で残るので、rofi への出力をふさがないように）
     (system (format #f "printf '%s' '~a' | (~a) >/dev/null 2>&1" text select-command))))
 
+;;; ---------- 画面の切り替え ----------
+;; もう一方の画面の rofi を裏で起動して、今の rofi は閉じる（何も出力しないで終わると閉じる）。
+;; 新しい rofi は、今の rofi が終わるのを待ってから開く（最長 2 秒）。
+;; 先に開くと、キーボードの取り合いになって開けないことがあるため。
+;; 今の rofi の PID は、起動時に CAL_ROFI_PID に入れてある
+;; （rofi はこのスクリプトを孫プロセスとして起動するので、getppid では rofi にならない）
+(define (switch-to . args)
+;; ROFI_RETV などは消しておく（残っていると、新しい guile が「rofi から呼ばれた」と思ってしまう）
+  (system (format #f "(i=0; while kill -0 ~a 2>/dev/null && [ $i -lt 100 ]; do sleep 0.02; i=$((i+1)); done; exec env -u ROFI_RETV -u ROFI_DATA -u ROFI_INFO guile --no-auto-compile '~a'~{ ~a~}) </dev/null >/dev/null 2>&1 &"
+                  (or (getenv "CAL_ROFI_PID") "0") (current-filename) args)))
+
+(define (open-cal y m)          (switch-to y m))
+(define (open-pick y m cy cm)   (switch-to "--pick" y m cy cm))
+
 ;;; ---------- rofi から呼ばれたとき ----------
-(define (handle retv)
-  (let* ((data  (string-split (or (getenv "ROFI_DATA") "cal 0 0") #\space))
-         (mode  (first data))
-         (y     (string->number (second data)))
-         (m     (string->number (third data)))
-         (info  (string-split (or (getenv "ROFI_INFO") "") #\space))
-         (arg   (let ((a (cdr (command-line)))) (if (pair? a) (car a) "")))
-         (redraw (lambda (y m) (if (string=? mode "pick") (show-pick y m) (show-cal y m)))))
+(define (getenv-nums name)
+  (map string->number (string-split (or (getenv name) "") #\space)))
+
+(define (handle-cal retv)
+  (let* ((ym   (if (= retv 0) (start-nums) (getenv-nums "ROFI_DATA")))
+         (y    (first ym))
+         (m    (second ym))
+         (info (string-split (or (getenv "ROFI_INFO") "") #\space)))
     (case retv
-      ((0) (apply show-cal (start-ym)))
-      ((1) (cond ((string=? (first info) "day")      ; 日付を選んだ
-                  (select-day (string->number (second info))))
-                 ((string=? (first info) "month")    ; 月を選んだ
-                  (show-cal (string->number (second info)) (string->number (third info))))
-                 (else (redraw y m))))
-      ((2) (let ((start (days-from-civil y m 1))     ; 入力した文字（Ctrl+Enter か、どの行にも一致しないとき）
-                 (end   (- (apply days-from-civil (append (next-month y m) '(1))) 1)))
-             (cond ((and (string=? mode "cal") (typed-day arg start end)) => select-day)
-                   ((parse-ym arg y m) => (lambda (ym) (apply show-cal ym)))
-                   (else (redraw y m)))))
-      ((10) (if (string=? mode "pick") (show-pick (- y 1) m) (apply show-cal (prev-month y m))))
-      ((11) (if (string=? mode "pick") (show-pick (+ y 1) m) (apply show-cal (next-month y m))))
-      ((12) (redraw (- y 1) m))
-      ((13) (redraw (+ y 1) m))
+      ((0)  (show-cal y m))
+      ((1)  (if (string=? (first info) "day")           ; 日付を選んだ
+                (select-day (string->number (second info)))
+                (show-cal y m)))
+      ((10) (apply show-cal (prev-month y m)))           ; Alt+← 前月
+      ((11) (apply show-cal (next-month y m)))           ; Alt+→ 翌月
+      ((12) (show-cal (- y 1) m))                        ; Alt+↑ 前年
+      ((13) (show-cal (+ y 1) m))                        ; Alt+↓ 翌年
       ((14) (let ((c (civil-from-days (today)))) (show-cal (first c) (second c))))
-      ((15) (if (string=? mode "pick") (show-cal y m) (show-pick y m)))
-      (else (redraw y m)))))
+      ((15) (open-pick y m y m))                         ; Alt+g 月を選ぶ画面へ
+      (else (show-cal y m)))))
+
+(define (handle-pick retv)
+  (let* ((d    (if (= retv 0) (start-nums) (getenv-nums "ROFI_DATA")))
+         (y    (first d))  (m  (second d))               ; 表示中の年と、カーソルを置いた月
+         (cy   (third d))  (cm (fourth d))               ; Alt+g で戻るカレンダーの年月
+         (info (string-split (or (getenv "ROFI_INFO") "") #\space))
+         ;; Alt キーで動かすときの基準はカーソルのある月（Alt キーでも ROFI_INFO が渡ってくる）
+         (cur  (if (string=? (first info) "month")
+                   (list (string->number (second info)) (string->number (third info)))
+                   (list y m)))
+         (arg  (let ((a (cdr (command-line)))) (if (pair? a) (car a) "")))
+         (pick (lambda (ym) (show-pick (first ym) (second ym) cy cm))))
+    (case retv
+      ((0)  (show-pick y m cy cm))
+      ((1)  (apply open-cal cur))                        ; 月を選んだ → その月のカレンダー
+      ((2)  (let ((ym (parse-ym arg y m)))               ; 入力した年月（どの行にも一致しないとき）
+              (if ym (apply open-cal ym) (show-pick y m cy cm))))
+      ((10) (pick (apply prev-month cur)))               ; Alt+← 前月
+      ((11) (pick (apply next-month cur)))               ; Alt+→ 翌月
+      ((12) (pick (list (- (first cur) 1) (second cur)))) ; Alt+↑ 前年
+      ((13) (pick (list (+ (first cur) 1) (second cur)))) ; Alt+↓ 翌年
+      ((14) (let ((c (civil-from-days (today)))) (open-cal (first c) (second c))))
+      ((15) (open-cal cy cm))                            ; Alt+g 元のカレンダーに戻る
+      (else (show-pick y m cy cm)))))
 
 ;;; ---------- 自分で rofi を起動する ----------
-;; 最初に表示する年月（起動時の引数 → 環境変数 ROFI_CAL_START で受け渡す。なければ今月）
-(define (start-ym)
-  (let ((s (and=> (getenv "ROFI_CAL_START")
-                  (lambda (s) (map string->number (string-split s #\space)))))
+;; 起動時の年月などは環境変数 CAL_START で rofi に（その先のスクリプトに）受け渡す
+(define (start-nums)
+  (let ((n (getenv-nums "CAL_START"))
         (c (civil-from-days (today))))
-    (if (and s (= (length s) 2) (every integer? s))
-        s
-        (list (first c) (second c)))))
+    (if (and (>= (length n) 2) (every integer? n))
+        n
+        (list (first c) (second c) (first c) (second c)))))
 
 (define (launch args)
-  (let ((nums (filter-map string->number args)))
-    (when (= (length nums) 2)
-      (setenv "ROFI_CAL_START" (format #f "~d ~d" (first nums) (second nums)))))
-  ;; guile をこの rofi で置き換える（guile のプロセスは残らない）
-  (execlp "rofi" "rofi"
-          "-show" "cal"
-          "-modes" (format #f "cal:guile --no-auto-compile \"~a\"" (current-filename))
-          "-theme-str" theme
-          ;; 最初の画面だけは new-selection が効かないので、ここでカーソル位置を指定
-          "-selected-row" (number->string (apply cal-sel (start-ym)))
-          "-kb-custom-1" "Alt+Left"  "-kb-custom-2" "Alt+Right"
-          "-kb-custom-3" "Alt+Up"    "-kb-custom-4" "Alt+Down"
-          "-kb-custom-5" "Alt+t"     "-kb-custom-6" "Alt+g"))
+  (let* ((pick? (and (pair? args) (string=? (car args) "--pick")))
+         (nums  (filter-map string->number (if pick? (cdr args) args)))
+         (c     (civil-from-days (today)))
+         (ym    (if (>= (length nums) 2) (list (first nums) (second nums))
+                    (list (first c) (second c))))
+         (start (if pick?
+                    (append ym (if (= (length nums) 4) (cddr nums) ym))   ; 戻り先の年月
+                    ym)))
+    (setenv "CAL_SCREEN" (if pick? "pick" "cal"))
+    (setenv "CAL_START" (string-join (map number->string start) " "))
+    ;; execlp で guile がそのまま rofi に置き換わるので、今の PID がそのまま rofi の PID になる
+    (setenv "CAL_ROFI_PID" (number->string (getpid)))
+    ;; guile をこの rofi で置き換える（guile のプロセスは残らない）
+    (execlp "rofi" "rofi"
+            "-show" "cal"
+            "-modes" (format #f "cal:guile --no-auto-compile \"~a\"" (current-filename))
+            "-theme-str" (format #f "@import \"~a\"" (if pick? pick-rasi-file rasi-file))
+            ;; 最初の画面だけは new-selection が効かないので、ここでカーソル位置を指定
+            "-selected-row" (number->string (if pick? (- (second ym) 1) (apply cal-sel ym)))
+            "-kb-custom-1" "Alt+Left"  "-kb-custom-2" "Alt+Right"
+            "-kb-custom-3" "Alt+Up"    "-kb-custom-4" "Alt+Down"
+            "-kb-custom-5" "Alt+t"     "-kb-custom-6" "Alt+g")))
 
 ;;; ---------- 開始 ----------
 (let ((retv (getenv "ROFI_RETV")))
-  (if retv
-      (handle (string->number retv))
-      (launch (cdr (command-line)))))
+  (cond ((not retv) (launch (cdr (command-line))))
+        ((equal? (getenv "CAL_SCREEN") "pick") (handle-pick (string->number retv)))
+        (else (handle-cal (string->number retv)))))

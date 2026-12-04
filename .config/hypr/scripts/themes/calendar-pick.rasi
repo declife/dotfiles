@@ -1,0 +1,56 @@
+/* calendar.scm の「月を選ぶ画面」用の設定とテーマ
+ * calendar.rasi と同じフォルダ（calendar.scm から見て ../themes/）に置いてください。
+ * 背景色・フォント・選択色などは、普段使っている rofi のテーマがそのまま使われます。
+ * ここに書いたものだけが上書きされます。
+ */
+
+configuration {
+    eh: 1;                     /* 1マス1行 */
+}
+
+/* ---------- 形 ---------- */
+window {
+    width: 320px;
+}
+
+listview {
+    columns:       1;          /* 12か月を1列に並べる */
+    lines:         12;
+    fixed-height:  true;
+    scrollbar:     false;
+}
+
+element-text {
+    horizontal-align: 0.5;     /* 中央寄せ */
+}
+
+/* 操作のヒント（入力欄が空のときに出る） */
+entry {
+    placeholder: "Alt+←/→ 月  Alt+↑/↓ 年  Alt+g 戻る";
+}
+
+/* ---------- 並び ----------
+ * 上から: 年（中央） → 入力の説明 → 12か月 → 入力欄
+ */
+mainbox {
+    children: [ box-title, message, listview, inputbar ];
+}
+
+/* 年: 一番上の中央に置く
+ * prompt は文字の幅しか持たないので、左右に伸びる空の部品ではさんで中央にする */
+box-title {
+    orientation: horizontal;
+    expand:      false;
+    children:    [ textbox-left, prompt, textbox-right ];
+}
+textbox-left, textbox-right {
+    expand:  true;
+    content: "";
+}
+
+/* 入力欄の行は入力欄だけにする（年、":"、件数は出さない）
+ * 12月との間を少し空ける */
+inputbar {
+    children: [ entry ];
+    margin:   8px 0px 0px 0px;
+}

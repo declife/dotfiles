@@ -27,7 +27,7 @@ window {
 
 listview {
     columns:       7;
-    lines:         7;          /* 曜日見出し1行 + 6週 */
+    lines:         6;          /* 6週 */
     flow:          horizontal; /* 左から右へ並べる */
     fixed-columns: true;
     fixed-height:  true;
@@ -38,10 +38,67 @@ element-text {
     horizontal-align: 0.5;     /* 中央寄せ */
 }
 
-entry {
-    placeholder: "Alt+←/→ 月  Alt+↑/↓ 年  Alt+t 今月  Alt+g 移動";
+
+/* ---------- 並び ----------
+ * 上から: 年月（中央） → 祝祭日の一覧 → 曜日 → カレンダー → 操作のヒント
+ */
+mainbox {
+    children: [ box-title, message, box-weekdays, listview, box-info ];
+}
+
+/* 年月: 入力欄から出して一番上の中央に置く
+ * prompt は文字の幅しか持たないので、左右に伸びる空の部品ではさんで中央にする */
+box-title {
+    orientation: horizontal;
+    expand:      false;
+    children:    [ textbox-left, prompt, textbox-right ];
+}
+textbox-left, textbox-right {
+    expand:  true;
+    content: "";
+}
+
+/* 一番下の行: 操作のヒント（入力欄の行 inputbar は使わないので、文字の入力はできない）
+ * 月を選ぶ画面は別の rofi（calendar-pick.rasi）で開く */
+/* textbox-info は box-info に入れる。mainbox に直接置くと、rofi が窓の高さを
+ * 少し低く見積もり、6週ある月の最後の行が表示されないため */
+box-info {
+    orientation: vertical;
+    expand:      false;
+    children:    [ textbox-info ];
+}
+textbox-info {
+    expand:           false;
+    content:          "Alt+←/→ 月  Alt+↑/↓ 年  Alt+t 今月  Alt+g 選月";
+    text-color:       @cal-dim;
+    horizontal-align: 0.5;     /* 中央寄せ */
+    padding:          1px;
+    border:           2px solid 0px 0px;   /* 上だけに実線 */
+    border-color:     var(separatorcolor, #888888);
 }
 
 /* inputbar { */
 /*     children: [ prompt, textbox-prompt-colon, entry ]; */
 /* } */
+
+/* 曜日の見出し: 日付のマスと同じ7等分で並べる（カレンダーの行には含めない） */
+box-weekdays {
+    orientation: horizontal;
+    expand:      false;
+    spacing:     inherit;      /* 日付のマスの間隔と合わせる */
+    padding:     6px 0px 2px 0px;
+    children:    [ textbox-sun, textbox-mon, textbox-tue, textbox-wed,
+                   textbox-thu, textbox-fri, textbox-sat ];
+}
+textbox-sun, textbox-mon, textbox-tue, textbox-wed,
+textbox-thu, textbox-fri, textbox-sat {
+    expand:           true;
+    horizontal-align: 0.5;
+}
+textbox-sun { content: "日"; text-color: @cal-jp; }
+textbox-mon { content: "月"; }
+textbox-tue { content: "火"; }
+textbox-wed { content: "水"; }
+textbox-thu { content: "木"; }
+textbox-fri { content: "金"; }
+textbox-sat { content: "土"; text-color: @cal-sat; }

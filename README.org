@@ -1,0 +1,10 @@
+#+TITLE: Dotfiles
+#+AUTHOR: Nil
+#+DATE: <2026-12-04 月>
+#+STARTUP: overview
+
+* Hyprland, Rofi
+  App Menu,Calendar(contains Lunar calendar and Chinese/Japanese Festival),Bluetooth,NetWorkManager(from [[https://github.com/firecat53/networkmanager-dmenu][NetworkManager_dmenu]]),and time using rofi.
+
+* Waybar
+  I don't know whether I need it. So only snake workspace with Application.

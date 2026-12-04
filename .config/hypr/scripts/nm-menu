@@ -27,6 +27,7 @@ from shutil import which
 from time import localtime, sleep, strftime
 import argparse
 import configparser
+import html
 import locale
 import os
 import pathlib
@@ -418,11 +419,16 @@ def dmenu_pass(command, color):
     return ["-P"] if dm_patch else ["-nb", color, "-nf", color]
 
 
-def dmenu_cmd(prompt, active_lines=None):
+def dmenu_cmd(
+    prompt, active_lines=None, header_lines=None, first_line=None, markup=False
+):
     """Parse config.ini for menu options
 
     Args: args - prompt: prompt to show
                  active_lines: list of line numbers to tag as active
+                 header_lines: list of line numbers of the group headers
+                 first_line: line number the cursor starts on
+                 markup: the lines are pango markup (rofi only)
     Returns: command invocation (as a list of strings) for example
                 ["dmenu", "-p", "<prompt>", "-i"]
 
@@ -454,6 +460,16 @@ def dmenu_cmd(prompt, active_lines=None):
         if cmd_base == "wofi" and active_lines:
             # add '-q' to prevent tag name and properties of pango markup from searchable
             command.extend(["-m", "-q"])
+    # Group headers: rofi shows them in its "urgent" style, in bold (pango
+    # markup), and the cursor starts on the first real entry rather than on a
+    # header
+    if cmd_base == "rofi":
+        if markup:
+            command.append("-markup-rows")
+        if header_lines:
+            command.extend(["-u", ",".join([str(num) for num in header_lines])])
+        if first_line:
+            command.extend(["-selected-row", str(first_line)])
     # Passphrase prompts
     obscure = CONF.getboolean("dmenu_passphrase", "obscure", fallback=False)
     if prompt == "Passphrase" and obscure is True:
@@ -696,8 +712,8 @@ class Action:  # pylint: disable=too-few-public-methods
         return self.name
 
     @property
-    def is_separator(self):
-        """The line between two groups of actions, it does nothing"""
+    def is_header(self):
+        """The title line above a group of actions, it does nothing"""
         return self.func is None
 
     def __call__(self):
@@ -1099,6 +1115,9 @@ def combine_actions(
     # pylint: disable=too-many-arguments
     """Combine all given actions into a list of actions.
 
+    Every non-empty group is preceded by a header line naming it, unless
+    `compact` is set.
+
     Args: args - eths: list of Actions
                  aps: list of Actions
                  vpns: list of Actions
@@ -1108,19 +1127,24 @@ def combine_actions(
                  others: list of Actions
     """
     compact = CONF.getboolean("dmenu", "compact", fallback=False)
-    # Separator between groups, drawn by get_selection
-    empty_action = [Action("", None)] if not compact else []
+    groups = [
+        ("Ethernet", eths),
+        ("WiFi", aps),
+        ("VLAN", vlans),
+        ("VPN", vpns),
+        ("WireGuard", wgs),
+        ("GSM", gsms if wwan else []),
+        ("WWAN", wwan),
+        ("Hotspot", hotspots),
+        ("Settings", others),
+        ("Profiles", saved),
+    ]
     all_actions = []
-    all_actions += eths + empty_action if eths else []
-    all_actions += aps + empty_action if aps else []
-    all_actions += vlans + empty_action if vlans else []
-    all_actions += vpns + empty_action if vpns else []
-    all_actions += wgs + empty_action if wgs else []
-    all_actions += gsms + empty_action if (gsms and wwan) else []
-    all_actions += wwan + empty_action if wwan else []
-    all_actions += hotspots + empty_action if hotspots else []
-    all_actions += others + empty_action if others else []
-    all_actions += saved + empty_action if saved else []
+    for title, actions in groups:
+        if actions:
+            if not compact:
+                all_actions.append(Action(title, None))
+            all_actions += actions
     return all_actions
 
 
@@ -1141,18 +1165,6 @@ def get_wofi_highlight_markup(action):
     return f"<span {style}>" + GLib.markup_escape_text(str(action)) + "</span>"
 
 
-def separator_line(width):
-    """Text of the line drawn between two groups of actions
-
-    `separator` in [dmenu] is repeated to the width of the longest menu line.
-    Unset or empty keeps the plain empty line.
-    """
-    sep = CONF.get("dmenu", "separator", fallback="")
-    if not sep or width <= 0:
-        return ""
-    return (sep * width)[:width]
-
-
 def get_selection(all_actions):
     """Spawn dmenu for selection and execute the associated action."""
     command = shlex.split(CONF.get("dmenu", "dmenu_command", fallback="dmenu"))
@@ -1161,66 +1173,83 @@ def get_selection(all_actions):
     highlight = CONF.getboolean("dmenu", "highlight", fallback=False)
     inp = []
 
-    # Separator as wide as the longest line, prefix included where there is one
-    prefix_len = (
-        0
-        if highlight is True and cmd_base in ("rofi", "wofi")
-        else len(active_chars) + 1
-    )
-    width = max(
-        (prefix_len + len(str(a)) for a in all_actions if not a.is_separator),
-        default=0,
-    )
-    sep_text = separator_line(width)
-    # Rofi can flag a row as not selectable, so the cursor skips the separator
-    sep_row = (
-        sep_text + "\0nonselectable\x1ftrue" if cmd_base == "rofi" else sep_text
-    )
+    # Rofi gets pango markup, so that headers can be bold: every other line
+    # is escaped, SSIDs can contain `<`, `>` and `&`
+    def show(text):
+        return GLib.markup_escape_text(text) if cmd_base == "rofi" else text
+
+    def header_row(action):
+        # Rofi can refuse to accept a row, so Enter on a header does nothing
+        if cmd_base == "rofi":
+            return f"<b>{show(str(action))}</b>\0nonselectable\x1ftrue"
+        return str(action)
 
     if highlight is True and cmd_base == "rofi":
         inp = [
-            sep_row if action.is_separator else str(action)
+            header_row(action) if action.is_header else show(str(action))
             for action in all_actions
         ]
     elif highlight is True and cmd_base == "wofi":
         inp = [
-            sep_row
-            if action.is_separator
+            header_row(action)
+            if action.is_header
             else get_wofi_highlight_markup(action)
             if action.is_active
             else str(action)
             for action in all_actions
         ]
     else:
+        # Headers start at the left edge, the entries under them are indented
+        # by the active marker column
         inp = [
-            sep_row
-            if action.is_separator
-            else (active_chars if action.is_active else " " * len(active_chars))
-            + " "
-            + str(action)
+            header_row(action)
+            if action.is_header
+            else show(
+                (active_chars if action.is_active else " " * len(active_chars))
+                + " "
+                + str(action)
+            )
             for action in all_actions
         ]
     active_lines = [
         index for index, action in enumerate(all_actions) if action.is_active
     ]
+    header_lines = [
+        index for index, action in enumerate(all_actions) if action.is_header
+    ]
+    first_line = next(
+        (i for i, action in enumerate(all_actions) if not action.is_header), 0
+    )
 
     prompt = CONF.get("dmenu", "prompt", fallback="Networks")
-    command = dmenu_cmd(f"{prompt} ", active_lines=active_lines)
+    command = dmenu_cmd(
+        f"{prompt} ",
+        active_lines=active_lines,
+        header_lines=header_lines,
+        first_line=first_line,
+        markup=True,
+    )
     sel = run_dmenu(command, "\n".join(inp)).stdout
 
     if not sel.rstrip():
         sys.exit()
-    # Launchers that cannot skip the separator let it be chosen: do nothing,
-    # as choosing the empty line always did
-    if sep_text and sel.strip() == sep_text:
+    if cmd_base == "rofi":
+        # Rofi returns the line as given, still escaped
+        sel = html.unescape(sel)
+    # Launchers that cannot refuse a row let a header be chosen: do nothing,
+    # as choosing an empty line always did
+    entries = [i for i in all_actions if not i.is_header]
+    if sel.strip() in [str(i) for i in all_actions if i.is_header] and not any(
+        str(i).strip() == sel.strip() for i in entries
+    ):
         sys.exit()
 
     if highlight is True and cmd_base == "rofi":
-        action = [i for i in all_actions if str(i).strip() == sel.strip()]
+        action = [i for i in entries if str(i).strip() == sel.strip()]
     elif highlight is True and cmd_base == "wofi":
         action = [
             i
-            for i in all_actions
+            for i in entries
             if str(i).strip() == sel.strip()
             or get_wofi_highlight_markup(i) == sel.strip()
         ]
@@ -1234,7 +1263,7 @@ def get_selection(all_actions):
         sel_text = sel_text.strip()
         action = [
             i
-            for i in all_actions
+            for i in entries
             if str(i).strip() == sel_text and i.is_active == sel_active
         ]
     if len(action) != 1:

@@ -12,6 +12,13 @@ hl.monitor({
     vrr = 0
 })
 
+hl.config({
+    misc = {
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+    },
+})
+
 -- 光标主题和大小
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("HYPRCURSOR_SIZE", "24")
@@ -29,10 +36,18 @@ hl.config({
     decoration = {
         rounding = 10,
     },
+    ecosystem = {
+        no_donation_nag = true,
+        no_update_news = true,
+    },
 })
 
 -- Super + 左键拖动：移动窗口
 hl.bind("SUPER + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
+
+hl.bind("SUPER + SHIFT + F", hl.dsp.window.float({
+    action = "toggle"
+}))
 
 -- Super + 方向键：切换到相邻窗口
 hl.bind("SUPER + Left",  hl.dsp.focus({ direction = "left" }))
@@ -149,6 +164,6 @@ hl.bind("CTRL + Print", hl.dsp.exec_cmd(
 hl.on("hyprland.start", function()
     hl.exec_cmd('"' .. os.getenv("HOME") .. '/.local/bin/wallpaper.sh"')
     hl.exec_cmd("fcitx5 -d")
-    -- local bar = config .. "/hypr/waybar/" 
-    hl.exec_cmd('waybar')
+    local bar = config .. "/hypr/waybar/"
+    hl.exec_cmd("waybar -c " .. bar .. "config.jsonc -s " .. bar .. "style.css")
 end)
